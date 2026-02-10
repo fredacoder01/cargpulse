@@ -158,4 +158,4 @@ This project is private and proprietary.
 
 ## Support
 
-For support, email support@cargopulseshipment.com or open an issue in the repository.
+For support, email support@cargopulselogistics.com or open an issue in the repository.

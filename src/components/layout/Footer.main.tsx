@@ -140,8 +140,8 @@ const Footer: React.FC = () => {
                                         </div>
                                         <div>
                                             <p className="text-white text-sm font-medium">Email</p>
-                                            <a href="mailto:support@cargopulseshipment.com" className="text-gray-300 text-sm hover:text-[var(--bg-general)] transition-colors duration-300">
-                                                support@cargopulseshipment.com
+                                            <a href="mailto:support@cargopulselogistics.com" className="text-gray-300 text-sm hover:text-[var(--bg-general)] transition-colors duration-300">
+                                                support@cargopulselogistics.com
                                             </a>
                                         </div>
                                     </div>

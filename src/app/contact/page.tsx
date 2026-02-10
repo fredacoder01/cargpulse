@@ -91,10 +91,10 @@ export default function ContactPage() {
       {
         icon: <MdOutlineEmail size={28} />,
         title: "Email",
-        content: "support@cargopulseshipment.com",
+        content: "support@cargopulselogistics.com",
         subContent: "We respond within 24 hours",
         gradient: "from-purple-500 to-indigo-600",
-        href: "mailto:support@cargopulseshipment.com",
+        href: "mailto:support@cargopulselogistics.com",
       },
     ],
     []

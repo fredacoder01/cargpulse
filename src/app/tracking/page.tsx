@@ -4,16 +4,16 @@ import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { Loader, Alert, Progress } from "@mantine/core";
 import {
-    MdSearch,
-    MdLocationOn,
-    MdLocalShipping,
-    MdCheckCircle,
-    MdSchedule,
-    MdDirectionsCar,
-    MdWarehouse,
-    MdAssignment,
-    MdErrorOutline,
-    MdRefresh,
+  MdSearch,
+  MdLocationOn,
+  MdLocalShipping,
+  MdCheckCircle,
+  MdSchedule,
+  MdDirectionsCar,
+  MdWarehouse,
+  MdAssignment,
+  MdErrorOutline,
+  MdRefresh,
 } from "react-icons/md";
 import dynamic from "next/dynamic";
 import Layout1 from "@/components/layout/Layout1";
@@ -30,14 +30,14 @@ import { Badge } from "@/components/ui/badge/Badge";
 import { Button } from "@/components/ui/button/Button";
 import Link from "next/link";
 import {
-    FaExclamationTriangle,
-    FaCheckCircle,
-    FaClock,
-    FaTimesCircle,
-    FaCopy,
-    FaUpload,
-    FaMoneyBillWave,
-    FaTrash,
+  FaExclamationTriangle,
+  FaCheckCircle,
+  FaClock,
+  FaTimesCircle,
+  FaCopy,
+  FaUpload,
+  FaMoneyBillWave,
+  FaTrash,
 } from "react-icons/fa";
 import { handleApiError } from "@/utils/error-handler";
 import { PaymentMethodsApi } from "@/api/paymentMethods.api";
@@ -48,6 +48,7 @@ import { Select } from "@/components/ui/select/Select";
 import { TextInput } from "@/components/ui/input/TextInput";
 import { uploadToCloudinary } from "@/utils/upload-to-cloudinary";
 import { Card } from "@/components/ui/card/Card";
+import SmartsuppChat from "@/components/features/SmartsuppChat";
 
 // Client-only map
 const TrackingMap = dynamic(() => import("@/components/features/TrackingMap"), {
@@ -153,44 +154,44 @@ function isLikelyImageFile(file: File) {
 
 /* -------------------------------- Component -------------------------------- */
 export default function TrackingPage() {
-    const [isLoading, setIsLoading] = useState(false);
-    const [parcelData, setParcelData] = useState<IParcel | null>(null);
-    const [error, setError] = useState("");
-    const [issues, setIssues] = useState<IIssue[]>([]);
-    const [loadingIssues, setLoadingIssues] = useState(false);
-    const [isClient, setIsClient] = useState(false);
-    const [backgroundAttachment, setBackgroundAttachment] = useState<"fixed" | "scroll">("scroll");
+  const [isLoading, setIsLoading] = useState(false);
+  const [parcelData, setParcelData] = useState<IParcel | null>(null);
+  const [error, setError] = useState("");
+  const [issues, setIssues] = useState<IIssue[]>([]);
+  const [loadingIssues, setLoadingIssues] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [backgroundAttachment, setBackgroundAttachment] = useState<"fixed" | "scroll">("scroll");
 
-    // Payment modal state
-    const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-    const [selectedIssueForPayment, setSelectedIssueForPayment] = useState<IIssue | null>(null);
-    const [paymentMethods, setPaymentMethods] = useState<IPaymentMethod[]>([]);
-    const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState<string>("");
-    const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<IPaymentMethod | null>(null);
+  // Payment modal state
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [selectedIssueForPayment, setSelectedIssueForPayment] = useState<IIssue | null>(null);
+  const [paymentMethods, setPaymentMethods] = useState<IPaymentMethod[]>([]);
+  const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState<string>("");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<IPaymentMethod | null>(null);
 
-    // Proof of payment upload state
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [proofOfPaymentFile, setProofOfPaymentFile] = useState<File | null>(null);
-    const [proofOfPaymentUrl, setProofOfPaymentUrl] = useState<string>("");
-    const [uploadingProof, setUploadingProof] = useState(false);
-    const [uploadPct, setUploadPct] = useState<number>(0);
+  // Proof of payment upload state
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [proofOfPaymentFile, setProofOfPaymentFile] = useState<File | null>(null);
+  const [proofOfPaymentUrl, setProofOfPaymentUrl] = useState<string>("");
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const [uploadPct, setUploadPct] = useState<number>(0);
 
-    const [submittingPayment, setSubmittingPayment] = useState(false);
-    const [copySuccess, setCopySuccess] = useState<Record<string, boolean>>({});
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+  const [copySuccess, setCopySuccess] = useState<Record<string, boolean>>({});
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        watch,
-        reset,
-    } = useForm({
-        defaultValues: {
-            trackingId: "",
-        },
-    });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+    reset,
+  } = useForm({
+    defaultValues: {
+      trackingId: "",
+    },
+  });
 
-    const trackingId = watch("trackingId");
+  const trackingId = watch("trackingId");
 
     const fetchIssues = async (parcelId: string) => {
         setLoadingIssues(true);
@@ -604,6 +605,9 @@ export default function TrackingPage() {
 
     return (
         <Layout1>
+            {/* Smartsupp live chat widget */}
+            <SmartsuppChat />
+
             <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
                 {/* Hero */}
                 <section className="relative py-24 lg:py-32 overflow-hidden min-h-[700px] flex items-center">

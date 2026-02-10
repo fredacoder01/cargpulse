@@ -73,7 +73,7 @@ const Header: React.FC = () => {
                             href="mailto:support@clearrocktrust.com"
                             className="font-bold text-[var(--bg-general)] hover:underline"
                         >
-                            support@cargopulseshipment.com
+                            support@cargopulselogistics.com
                         </a>
                     </p>
                 </div>

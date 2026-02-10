@@ -77,7 +77,7 @@ export default function TermsPage() {
             title: "Contact Information",
             content: "For questions about these Terms, contact us at:",
             contact: {
-                email: "support@cargopulseshipment.com",
+                email: "support@cargopulselogistics.com",
                 phone: "+1 075 5032 1425"
             },
             color: "from-teal-500 to-cyan-600"
