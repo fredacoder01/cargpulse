@@ -16,7 +16,7 @@ declare global {
   // eslint-disable-next-line no-var
   var __mongoose: GlobalMongooseCache | undefined;
   // eslint-disable-next-line no-var
-  var __seedTriggered?: boolean;
+  var __seedTriggered: boolean | undefined;
 }
 
 const globalAny = global as unknown as { __mongoose?: GlobalMongooseCache };
