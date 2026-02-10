@@ -15,6 +15,8 @@ type GlobalMongooseCache = {
 declare global {
   // eslint-disable-next-line no-var
   var __mongoose: GlobalMongooseCache | undefined;
+  // eslint-disable-next-line no-var
+  var __seedTriggered?: boolean;
 }
 
 const globalAny = global as unknown as { __mongoose?: GlobalMongooseCache };
@@ -37,8 +39,9 @@ export async function dbConnect(): Promise<Connection> {
         maxPoolSize: 10,
         minPoolSize: 0,
         maxIdleTimeMS: 30000,
-        serverSelectionTimeoutMS: 5000, // fail fast if cluster unreachable
+        serverSelectionTimeoutMS: 20000, // Atlas replica discovery + TLS can exceed 5s on first connect
         socketTimeoutMS: 20000,
+        connectTimeoutMS: 20000,
         // retryWrites stays true for Atlas unless you have reasons to change
       })
       .then((m) => {
@@ -52,6 +55,13 @@ export async function dbConnect(): Promise<Connection> {
   }
 
   cached.conn = await cached.promise;
+
+  // Trigger seed once per process on first successful connect (Node only; never runs in Edge).
+  if (typeof globalThis.__seedTriggered === "undefined") {
+    globalThis.__seedTriggered = true;
+    void maybeSeed();
+  }
+
   return cached.conn!;
 }
 
