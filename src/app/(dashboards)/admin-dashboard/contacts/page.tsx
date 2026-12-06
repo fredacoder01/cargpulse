@@ -27,6 +27,9 @@ import { Collapse } from "@/components/ui/collapse/Collapse";
 import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { humanize } from "@/lib/utils/humanize";
+import { StatCard } from "@/components/admin/StatCard";
+import { MoreHorizontal } from "lucide-react";
 
 const ContactSchema = z.object({
     name: z.string().min(1, "Name is required"),
@@ -311,7 +314,7 @@ export default function ContactsPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -343,7 +346,7 @@ export default function ContactsPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <TextInput
                                 label="Search"
@@ -356,7 +359,7 @@ export default function ContactsPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Type
                                 </label>
                                 <select
@@ -365,18 +368,18 @@ export default function ContactsPage() {
                                         setTypeFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Types</option>
                                     {Object.values(ContactType).map((type) => (
                                         <option key={type} value={type}>
-                                            {type.replace("_", " ")}
+                                            {humanize(type)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -385,18 +388,18 @@ export default function ContactsPage() {
                                         setStatusFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Statuses</option>
                                     {Object.values(ContactStatus).map((status) => (
                                         <option key={status} value={status}>
-                                            {status.replace("_", " ")}
+                                            {humanize(status)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Priority
                                 </label>
                                 <select
@@ -405,7 +408,7 @@ export default function ContactsPage() {
                                         setPriorityFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Priorities</option>
                                     <option value="LOW">Low</option>
@@ -422,25 +425,7 @@ export default function ContactsPage() {
             {/* Analytics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {analytics.map((item, index) => (
-                    <Card key={index} className="border border-[var(--bg-general-light)]">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{item.title}</p>
-                                <p className="text-2xl font-bold custom-black-white-theme-switch-text">
-                                    {item.value}
-                                </p>
-                            </div>
-                            <div
-                                className="p-3 rounded-lg"
-                                style={{
-                                    backgroundColor: `${item.color}20`,
-                                    color: item.color,
-                                }}
-                            >
-                                {item.icon}
-                            </div>
-                        </div>
-                    </Card>
+                    <StatCard key={index} title={item.title} value={item.value} icon={item.icon} color={item.color} />
                 ))}
             </div>
 
@@ -499,7 +484,7 @@ export default function ContactsPage() {
                                                 variant="light"
                                                 size="sm"
                                             >
-                                                {contact.type.replace("_", " ")}
+                                                {humanize(contact.type)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -513,7 +498,7 @@ export default function ContactsPage() {
                                                 variant="light"
                                                 size="sm"
                                             >
-                                                {contact.status.replace("_", " ")}
+                                                {humanize(contact.status)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -522,7 +507,7 @@ export default function ContactsPage() {
                                                 variant="light"
                                                 size="sm"
                                             >
-                                                {contact.priority}
+                                                {humanize(contact.priority)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="custom-black-white-theme-switch-text text-sm">
@@ -557,9 +542,7 @@ export default function ContactsPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -569,12 +552,12 @@ export default function ContactsPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+                        <div className="mt-4 flex justify-end">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     )}
@@ -639,17 +622,17 @@ export default function ContactsPage() {
                             />
 
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Type
                                 </label>
                                 <select
                                     value={control._formValues.type || ContactType.GENERAL}
                                     onChange={(e) => setValue("type", e.target.value as ContactType)}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     {Object.values(ContactType).map((type) => (
                                         <option key={type} value={type}>
-                                            {type.replace("_", " ")}
+                                            {humanize(type)}
                                         </option>
                                     ))}
                                 </select>
@@ -690,30 +673,30 @@ export default function ContactsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                            <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                 Status
                             </label>
                             <select
                                 value={control._formValues.status || ContactStatus.NEW}
                                 onChange={(e) => setValue("status", e.target.value as ContactStatus)}
-                                className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                className="admin-select"
                             >
                                 {Object.values(ContactStatus).map((status) => (
                                     <option key={status} value={status}>
-                                        {status.replace("_", " ")}
+                                        {humanize(status)}
                                     </option>
                                 ))}
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                            <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                 Priority
                             </label>
                             <select
                                 value={control._formValues.priority || "MEDIUM"}
                                 onChange={(e) => setValue("priority", e.target.value as any)}
-                                className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                className="admin-select"
                             >
                                 <option value="LOW">Low</option>
                                 <option value="MEDIUM">Medium</option>
@@ -750,11 +733,11 @@ export default function ContactsPage() {
                         )}
                     />
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedContact ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -774,14 +757,14 @@ export default function ContactsPage() {
             >
                 <div className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                        <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                             Response
                         </label>
                         <textarea
                             value={responseText}
                             onChange={(e) => setResponseText(e.target.value)}
                             placeholder="Write your response to the customer..."
-                            className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                            className="admin-select"
                             rows={5}
                             required
                         />
@@ -798,7 +781,7 @@ export default function ContactsPage() {
                         >
                             Cancel
                         </Button>
-                        <Button onClick={handleRespond} loading={loading} color="#FF5A00">
+                        <Button onClick={handleRespond} loading={loading} color="brandOrange">
                             Send Response
                         </Button>
                     </div>
@@ -819,32 +802,32 @@ export default function ContactsPage() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-3 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Type</p>
+                                <p className="admin-dt">Type</p>
                                 <Badge color={(TYPE_COLORS[detailsContact.type] || "gray") as any} variant="light">
-                                    {detailsContact.type.replace("_", " ")}
+                                    {humanize(detailsContact.type)}
                                 </Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge color={STATUS_COLORS[detailsContact.status] as any} variant="light">
-                                    {detailsContact.status.replace("_", " ")}
+                                    {humanize(detailsContact.status)}
                                 </Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Priority</p>
+                                <p className="admin-dt">Priority</p>
                                 <Badge color={PRIORITY_COLORS[detailsContact.priority] as any} variant="light">
-                                    {detailsContact.priority}
+                                    {humanize(detailsContact.priority)}
                                 </Badge>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Name</p>
+                                <p className="admin-dt">Name</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsContact.name}</p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Email</p>
+                                <p className="admin-dt">Email</p>
                                 <a
                                     href={`mailto:${detailsContact.email}`}
                                     className="text-blue-600 dark:text-blue-400 hover:underline"
@@ -854,51 +837,51 @@ export default function ContactsPage() {
                             </div>
                             {detailsContact.phone && (
                                 <div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Phone</p>
+                                    <p className="admin-dt">Phone</p>
                                     <p className="custom-black-white-theme-switch-text">{detailsContact.phone}</p>
                                 </div>
                             )}
                             {detailsContact.assignedTo && (
                                 <div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Assigned To</p>
+                                    <p className="admin-dt">Assigned To</p>
                                     <p className="custom-black-white-theme-switch-text">{detailsContact.assignedTo}</p>
                                 </div>
                             )}
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Subject</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Subject</p>
                             <p className="text-lg font-semibold custom-black-white-theme-switch-text">
                                 {detailsContact.subject}
                             </p>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Message</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Message</p>
                             <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                                 {detailsContact.message}
                             </p>
                         </div>
 
                         {detailsContact.response && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Response</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Response</p>
                                 <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                                     {detailsContact.response}
                                 </p>
                             </div>
                         )}
 
-                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Created</p>
+                                <p className="admin-dt">Created</p>
                                 <p className="custom-black-white-theme-switch-text">
                                     {new Date(detailsContact.createdAt).toLocaleString()}
                                 </p>
                             </div>
                             {detailsContact.respondedAt && (
                                 <div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Responded</p>
+                                    <p className="admin-dt">Responded</p>
                                     <p className="custom-black-white-theme-switch-text">
                                         {new Date(detailsContact.respondedAt).toLocaleString()}
                                     </p>

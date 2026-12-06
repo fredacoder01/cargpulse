@@ -27,6 +27,8 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { MoreHorizontal } from "lucide-react";
+import { humanize } from "@/lib/utils/humanize";
 
 const FAQSchema = z.object({
     question: z.string().min(1, "Question is required"),
@@ -195,7 +197,7 @@ export default function FAQsPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -235,7 +237,7 @@ export default function FAQsPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -248,7 +250,7 @@ export default function FAQsPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Category
                                 </label>
                                 <select
@@ -257,18 +259,18 @@ export default function FAQsPage() {
                                         setCategoryFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Categories</option>
                                     {categories.map((cat) => (
                                         <option key={cat} value={cat}>
-                                            {cat}
+                                            {humanize(cat)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -277,7 +279,7 @@ export default function FAQsPage() {
                                         setStatusFilter(e.target.value as any);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="active">Active</option>
@@ -335,7 +337,7 @@ export default function FAQsPage() {
                                                 <span className="font-medium custom-black-white-theme-switch-text block">
                                                     {faq.question}
                                                 </span>
-                                                <span className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">
+                                                <span className="text-xs text-[var(--text-faint)] line-clamp-1">
                                                     {faq.answer.substring(0, 60)}...
                                                 </span>
                                             </div>
@@ -385,9 +387,7 @@ export default function FAQsPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -397,12 +397,12 @@ export default function FAQsPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+                        <div className="mt-4 flex justify-end">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     )}
@@ -469,14 +469,14 @@ export default function FAQsPage() {
                             control={control}
                             render={({ field }) => (
                                 <div>
-                                    <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                    <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                         Display Order
                                     </label>
                                     <input
                                         type="number"
                                         value={field.value}
                                         onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                                        className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                        className="admin-select"
                                     />
                                 </div>
                             )}
@@ -491,16 +491,16 @@ export default function FAQsPage() {
                                 label="Active Status"
                                 checked={field.value}
                                 onChange={field.onChange}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         )}
                     />
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedFAQ ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -520,22 +520,22 @@ export default function FAQsPage() {
                 {detailsFAQ && (
                     <div className="space-y-4">
                         <div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Question</p>
+                            <p className="admin-dt">Question</p>
                             <p className="text-lg font-semibold custom-black-white-theme-switch-text">
                                 {detailsFAQ.question}
                             </p>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Answer</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Answer</p>
                             <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                                 {detailsFAQ.answer}
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                        <div className="grid grid-cols-3 gap-4 border-t border-[var(--border-subtle)] pt-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Category</p>
+                                <p className="admin-dt">Category</p>
                                 {detailsFAQ.category ? (
                                     <Badge variant="light">{detailsFAQ.category}</Badge>
                                 ) : (
@@ -543,7 +543,7 @@ export default function FAQsPage() {
                                 )}
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge
                                     color={detailsFAQ.isActive ? "green" : "gray"}
                                     variant="light"
@@ -552,7 +552,7 @@ export default function FAQsPage() {
                                 </Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Order</p>
+                                <p className="admin-dt">Order</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsFAQ.order || 0}</p>
                             </div>
                         </div>

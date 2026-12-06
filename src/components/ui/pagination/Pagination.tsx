@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaginationProps {
     total: number;
@@ -15,9 +15,10 @@ export const Pagination: React.FC<PaginationProps> = ({
     total,
     value,
     onChange,
-    color = "#2563EB",
+    color: colorProp = "var(--brand-navy)",
     className = "",
 }) => {
+    const color = /^(brandOrange|brandPurple)$/.test(colorProp) ? "var(--brand-navy)" : colorProp;
     const getPageNumbers = () => {
         const pages: (number | string)[] = [];
         const maxVisible = 5;
@@ -58,10 +59,10 @@ export const Pagination: React.FC<PaginationProps> = ({
             <button
                 onClick={() => onChange(Math.max(1, value - 1))}
                 disabled={value === 1}
-                className="px-3 py-2 rounded-md custom-black-white-theme-switch-text custom-black-white-theme-switch-bg border border-[var(--bg-general-light)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-general-lighter)] transition-colors"
-                style={{ color: value === 1 ? undefined : color }}
+                className="grid h-8 w-8 place-items-center rounded-lg text-[var(--text-muted)] bg-[var(--surface-card)] border border-[var(--border-subtle)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--surface-muted)] transition-colors"
+                aria-label="Previous page"
             >
-                <FaChevronLeft size={12} />
+                <ChevronLeft className="h-4 w-4" />
             </button>
 
             {getPageNumbers().map((page, index) => {
@@ -69,7 +70,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                     return (
                         <span
                             key={`ellipsis-${index}`}
-                            className="px-2 py-2 custom-black-white-theme-switch-text"
+                            className="px-2 py-1 text-[13px] text-[var(--text-faint)]"
                         >
                             ...
                         </span>
@@ -83,10 +84,10 @@ export const Pagination: React.FC<PaginationProps> = ({
                     <button
                         key={pageNum}
                         onClick={() => onChange(pageNum)}
-                        className={`px-3 py-2 rounded-md font-medium transition-colors ${
+                        className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[13px] font-medium transition-colors ${
                             isActive
                                 ? "text-white"
-                                : "custom-black-white-theme-switch-text custom-black-white-theme-switch-bg border border-[var(--bg-general-light)] hover:bg-[var(--bg-general-lighter)]"
+                                : "text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-strong)]"
                         }`}
                         style={
                             isActive
@@ -104,10 +105,10 @@ export const Pagination: React.FC<PaginationProps> = ({
             <button
                 onClick={() => onChange(Math.min(total, value + 1))}
                 disabled={value === total}
-                className="px-3 py-2 rounded-md custom-black-white-theme-switch-text custom-black-white-theme-switch-bg border border-[var(--bg-general-light)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-general-lighter)] transition-colors"
-                style={{ color: value === total ? undefined : color }}
+                className="grid h-8 w-8 place-items-center rounded-lg text-[var(--text-muted)] bg-[var(--surface-card)] border border-[var(--border-subtle)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--surface-muted)] transition-colors"
+                aria-label="Next page"
             >
-                <FaChevronRight size={12} />
+                <ChevronRight className="h-4 w-4" />
             </button>
         </div>
     );

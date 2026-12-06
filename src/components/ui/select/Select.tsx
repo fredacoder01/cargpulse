@@ -135,9 +135,9 @@ export const Select: React.FC<SelectProps> = ({
       ref={dropdownRef}
     >
       {label ? (
-        <label className="mb-1.5 block text-sm font-medium custom-black-white-theme-switch-text">
+        <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
           {label}
-          {required ? <span className="ml-1 text-red-500">*</span> : null}
+          {required ? <span className="ml-1 text-[var(--accent-red)]">*</span> : null}
         </label>
       ) : null}
 
@@ -150,22 +150,22 @@ export const Select: React.FC<SelectProps> = ({
         aria-haspopup="listbox"
         aria-controls={listboxId}
         className={[
-          "flex h-12 w-full items-center justify-between rounded-xl border px-4 text-left text-sm transition-all duration-200",
-          "custom-black-white-theme-switch-text placeholder:text-slate-400",
-          "focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]/20 focus:border-[var(--bg-general)]",
-          disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
+          "flex h-10 w-full items-center justify-between rounded-lg border px-3 text-left text-[13px] transition-all duration-200",
+          "bg-[var(--surface-card)] text-[var(--text-strong)]",
+          "focus:outline-none focus:ring-2 focus:ring-4 focus:ring-[var(--brand-navy)]/10 focus:border-[var(--brand-navy)]",
+          disabled ? "opacity-60 cursor-not-allowed bg-[var(--surface-muted)]" : "cursor-pointer",
           error
-            ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-            : "border-[var(--bg-general)]/20 hover:[var(--bg-general)]/20 ",
+            ? "border-[var(--accent-red)] focus:border-[var(--accent-red)] focus:ring-[var(--accent-red)]/20"
+            : "border-[var(--border-strong)] hover:border-[var(--text-faint)]/60 shadow-[0_1px_1px_rgba(26, 23, 21,0.03)]",
         ].join(" ")}
       >
-        <span className={selectedOption ? "" : "text-slate-400 dark:text-slate-500"}>
+        <span className={selectedOption ? "" : "text-[var(--text-faint)]"}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
 
         <FaChevronDown
-          className={`text-slate-400 dark:text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-          size={14}
+          className={`text-[var(--text-faint)] transition-transform ${isOpen ? "rotate-180" : ""}`}
+          size={12}
         />
       </button>
 
@@ -173,10 +173,10 @@ export const Select: React.FC<SelectProps> = ({
         <div
           id={listboxId}
           role="listbox"
-          className="absolute z-[9999] mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"
+          className="absolute z-[9999] mt-1.5 w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_12px_32px_-12px_rgba(26, 23, 21,0.25)]"
         >
           {searchable ? (
-            <div className="border-b border-slate-200 p-2 dark:border-slate-800">
+            <div className="border-b border-[var(--border-subtle)] p-2">
               <input
                 ref={searchRef}
                 type="text"
@@ -186,26 +186,25 @@ export const Select: React.FC<SelectProps> = ({
                   setActiveIndex(0);
                 }}
                 placeholder="Search..."
-                className="placeholder:text-black"
-                // className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--bg-general)]/20 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-card)] px-2.5 py-1.5 text-[13px] text-[var(--text-strong)] outline-none placeholder:text-[var(--text-faint)] focus:ring-2 focus:ring-4 focus:ring-[var(--brand-navy)]/10"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
           ) : null}
 
-          <div className="max-h-64 overflow-y-auto">
+          <div className="max-h-64 overflow-y-auto custom-scrollbar">
             {clearable ? (
               <button
                 type="button"
                 onClick={() => commit(null)}
-                className="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5"
+                className="w-full px-3 py-2 text-left text-[13px] text-[var(--text-muted)] hover:bg-[var(--surface-muted)]"
               >
                 Clear
               </button>
             ) : null}
 
             {filteredOptions.length === 0 ? (
-              <div className="px-4 py-3 text-center text-sm text-slate-500 dark:text-slate-400">
+              <div className="px-3 py-2.5 text-center text-[13px] text-[var(--text-muted)]">
                 No options found
               </div>
             ) : (
@@ -222,11 +221,11 @@ export const Select: React.FC<SelectProps> = ({
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => commit(opt.value)}
                     className={[
-                      "w-full px-4 py-2.5 text-left text-sm transition-colors",
+                      "w-full px-3 py-2 text-left text-[13px] transition-colors",
                       isSelected
-                        ? "bg-[var(--bg-general-lighter)] text-[var(--bg-general)] font-semibold"
-                        : "text-slate-800 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-white/5",
-                      isActive && !isSelected ? "bg-slate-50 dark:bg-white/5" : "",
+                        ? "bg-[var(--brand-navy-50)] text-[var(--brand-navy)] font-semibold"
+                        : "text-[var(--text-strong)] hover:bg-[var(--surface-muted)]",
+                      isActive && !isSelected ? "bg-[var(--surface-muted)]" : "",
                     ].join(" ")}
                   >
                     {opt.label}
@@ -239,11 +238,11 @@ export const Select: React.FC<SelectProps> = ({
       ) : null}
 
       {error ? (
-        <p className="mt-1.5 text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="mt-1 text-xs text-[var(--accent-red)]" role="alert">
           {error}
         </p>
       ) : helperText ? (
-        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           {helperText}
         </p>
       ) : null}

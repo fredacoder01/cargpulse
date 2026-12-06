@@ -1,8 +1,10 @@
-import { Metadata } from 'next';
+import { Metadata } from "next";
+import { SITE_NAME } from "@/lib/site-content";
 
 export const metadata: Metadata = {
-  title: 'Track Your Parcel - Cargo Pulse',
-  description: 'Track your shipment in real-time with detailed updates and live location tracking',
+  title: `Shipment tracking | ${SITE_NAME}`,
+  description:
+    "Track international cargo by tracking number: status timeline, route map, and delivery updates for Cargo Pulse shipments.",
 };
 
 export default function TrackingLayout({
@@ -10,9 +12,5 @@ export default function TrackingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {children}
-    </div>
-  );
+  return <div className="min-h-screen">{children}</div>;
 }

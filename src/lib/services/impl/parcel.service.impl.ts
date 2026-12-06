@@ -97,6 +97,11 @@ class ParcelServiceImpl implements ParcelService {
         const parcel = await Parcel.findById(id);
         if (!parcel) throw new CustomError(404, 'Parcel not found');
 
+        if (data.trackingId && data.trackingId !== parcel.trackingId) {
+            const clash = await Parcel.findOne({ trackingId: data.trackingId, _id: { $ne: parcel._id } });
+            if (clash) throw new CustomError(409, 'Tracking ID already in use by another parcel');
+        }
+
         if (data.currentStatus === ShipmentStatus.DELIVERED && !parcel.actualDeliveryDate) {
             parcel.actualDeliveryDate = new Date();
         }

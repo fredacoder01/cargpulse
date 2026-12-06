@@ -1,96 +1,98 @@
 "use client";
 
-import Layout1 from '@/components/layout/Layout1';
-import { Title, Text, Container, SimpleGrid, Card, Button, Badge } from '@mantine/core';
-import { api } from '@/api/axios';
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { MdArrowForward } from 'react-icons/md';
-import CustomLoader from '@/components/features/CustomLoader';
-
-type Project = {
-    _id: string;
-    title: string;
-    slug: string;
-    description: string;
-    category: string;
-    image: string;
-    client?: string;
-};
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, FolderOpen } from "lucide-react";
+import Layout1 from "@/components/layout/Layout1";
+import { api } from "@/api/axios";
+import { ButtonLink, Container, PageHero, Reveal, Section } from "@/components/site/ui";
+import { ProjectCard, type Project } from "@/components/site/projects";
 
 export default function ProjectsPage() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
+    const [category, setCategory] = useState("All");
 
     useEffect(() => {
-        const fetchProjects = async () => {
-            try {
-                const res = await api.get('/project?active=true');
-                setProjects(res.data.projects || []);
-            } catch (error) {
-                console.error('Failed to load projects');
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProjects();
+        api.get("/project?active=true")
+            .then((res) => setProjects(res.data?.projects || []))
+            .catch(() => {
+                /* empty state */
+            })
+            .finally(() => setLoading(false));
     }, []);
+
+    const categories = useMemo(() => ["All", ...Array.from(new Set(projects.map((p) => p.category)))], [projects]);
+    const visible = useMemo(
+        () => (category === "All" ? projects : projects.filter((p) => p.category === category)),
+        [projects, category]
+    );
 
     return (
         <Layout1>
-            <Container size="xl" className="py-16">
-                <div className="text-center mb-12">
-                    <Title order={1} className="mb-4">Our Projects & Portfolio</Title>
-                    <Text c="dimmed" size="lg">Explore our successful logistics solutions and case studies</Text>
-                </div>
+            <PageHero
+                crumbs={[{ label: "Projects" }]}
+                eyebrow="Case studies"
+                title="Projects & portfolio."
+                description="Port relocations, retail rollouts and heavy-lift programs, planned and delivered end to end."
+            />
 
-                {loading ? (
-                    <div className="text-center py-20">
-                        <CustomLoader loading={true} />
-                    </div>
-                ) : (
-                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
-                        {projects.map((project) => (
-                            <Card key={project._id} shadow="sm" padding="lg" radius="md" withBorder className="hover:shadow-lg transition-shadow">
-                                <div className="mb-4 h-48 bg-gray-200 rounded-lg overflow-hidden">
-                                    <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
-                                </div>
-                                <Badge color="#FF5A00" variant="light" className="mb-3">{project.category}</Badge>
-                                <Title order={3} className="mb-2">{project.title}</Title>
-                                <Text c="dimmed" size="sm" className="mb-4" lineClamp={3}>
-                                    {project.description}
-                                </Text>
-                                {project.client && (
-                                    <Text size="xs" c="dimmed" className="mb-4">Client: {project.client}</Text>
-                                )}
-                                <Button
-                                    component={Link}
-                                    href={`/projects/${project.slug}`}
-                                    rightSection={<MdArrowForward />}
-                                    color="#FF5A00"
-                                    variant="light"
-                                    fullWidth
+            <Section tone="white" className="!pt-16">
+                <Container>
+                    {categories.length > 2 && (
+                        <div className="mb-12 flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+                            {categories.map((c) => (
+                                <button
+                                    key={c}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={category === c}
+                                    onClick={() => setCategory(c)}
+                                    className={`rounded-full px-4 py-2 text-sm transition-colors ${
+                                        category === c ? "bg-ink text-white" : "bg-canvas text-mute hover:bg-line hover:text-ink"
+                                    }`}
                                 >
-                                    View Case Study
-                                </Button>
-                            </Card>
-                        ))}
-                    </SimpleGrid>
-                )}
+                                    {c}
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
-                {projects.length === 0 && !loading && (
-                    <div className="text-center py-20">
-                        <Text c="dimmed">No projects available at the moment.</Text>
-                    </div>
-                )}
-            </Container>
+                    {loading ? (
+                        <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                            {Array.from({ length: 3 }).map((_, i) => (
+                                <div key={i} className="animate-pulse">
+                                    <div className="aspect-[4/3] rounded-2xl bg-canvas" />
+                                    <div className="mt-5 h-5 w-2/3 rounded bg-canvas" />
+                                    <div className="mt-3 h-4 w-full rounded bg-canvas" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : visible.length > 0 ? (
+                        <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                            {visible.map((p, i) => (
+                                <Reveal key={p._id} delay={(i % 3) * 0.06}>
+                                    <ProjectCard project={p} />
+                                </Reveal>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="mx-auto max-w-lg rounded-3xl border border-dashed border-line px-8 py-16 text-center">
+                            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-canvas text-mute">
+                                <FolderOpen className="h-6 w-6" strokeWidth={1.5} aria-hidden />
+                            </span>
+                            <h2 className="mt-6 text-xl font-semibold tracking-tight text-ink">Case studies coming soon</h2>
+                            <p className="mt-2 text-[15px] leading-relaxed text-mute">
+                                We&apos;re preparing write-ups of recent programs. In the meantime, ask us about work in
+                                your sector.
+                            </p>
+                            <ButtonLink href="/contact" variant="dark" className="mt-8">
+                                Talk to our team
+                                <ArrowRight className="h-4 w-4" aria-hidden />
+                            </ButtonLink>
+                        </div>
+                    )}
+                </Container>
+            </Section>
         </Layout1>
     );
 }
-
-
-
-
-
-
-

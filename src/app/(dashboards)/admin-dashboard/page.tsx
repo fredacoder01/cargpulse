@@ -3,42 +3,47 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Badge,
-  Center,
   Group,
   Table,
   Text,
-  Title,
-  Tooltip,
   Button,
   Modal,
   Menu,
-  TextInput,
   Divider,
   SimpleGrid,
   ScrollArea,
   Accordion,
 } from "@mantine/core";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { api } from "@/api/axios";
 import { IParcel } from "@/lib/models/parcel.model";
-import Logo from "@/components/common/Logo";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminModal } from "@/components/admin/AdminModal";
+import { SHIPMENT_STATUS_META, StatusPill, shipmentStatusMeta } from "@/components/admin/StatusPill";
 import {
-  LuPackageSearch,
-  LuActivity,
-  LuClock3,
-  LuTrendingUp,
-  LuSearch,
-  LuEye,
-  LuExternalLink,
-  LuCopy,
-  LuImage,
-  LuMap,
-} from "react-icons/lu";
+  Table as DataTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table/Table";
+import { LuExternalLink, LuImage, LuMap } from "react-icons/lu";
 import { RiMapPinTimeLine } from "react-icons/ri";
-import { FaEllipsisV } from "react-icons/fa";
-import CustomLoader from "@/components/features/CustomLoader";
+import {
+  AlertTriangle,
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock3,
+  Copy,
+  Eye,
+  MoreHorizontal,
+  PackageSearch,
+  Search,
+} from "lucide-react";
 
 /* ----------------------------- Status coloring ----------------------------- */
 type StatusKey =
@@ -51,6 +56,7 @@ type StatusKey =
   | "CANCELLED"
   | string;
 
+/** Mantine badge colors (used inside the details modal). */
 const STATUS_COLOR: Partial<Record<StatusKey, string>> = {
   PENDING: "gray",
   DISPATCHED: "blue",
@@ -60,6 +66,9 @@ const STATUS_COLOR: Partial<Record<StatusKey, string>> = {
   DELIVERED: "green",
   CANCELLED: "red",
 };
+
+const STATUS_META = SHIPMENT_STATUS_META;
+const statusMeta = shipmentStatusMeta;
 
 /* ------------------------------- Safe Image -------------------------------- */
 const FALLBACK_SVG =
@@ -108,32 +117,15 @@ function toImageUrl(
       src?: string;
       path?: string;
       original?: string;
-      publicId?: string;
-      public_id?: string;
-      format?: string;
     })
 ): string | null {
   if (!x) return null;
   if (typeof x === "string") return x.trim() || null;
-
-  // Try common keys first
   if (typeof x.url === "string" && x.url) return x.url;
   if (typeof x.secure_url === "string" && x.secure_url) return x.secure_url;
   if (typeof x.src === "string" && x.src) return x.src;
   if (typeof x.path === "string" && x.path) return x.path;
   if (typeof x.original === "string" && x.original) return x.original;
-
-  // Cloudinary-like fallback: public_id + format
-  const pid = (x.publicId || x.public_id) as string | undefined;
-  if (pid) {
-    const fmt = (x.format as string | undefined) || "jpg";
-    // NOTE: If you have a known delivery base, place it here.
-    // Otherwise return null to avoid broken links.
-    // Example (uncomment and customize):
-    // return `https://res.cloudinary.com/<cloud_name>/image/upload/${pid}.${fmt}`;
-    return null;
-  }
-
   return null;
 }
 
@@ -155,10 +147,23 @@ interface ITransportMeansFull {
 
 /* --------------------------------- Utils ---------------------------------- */
 const dayMs = 86400000;
-const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
+const pct = (n: number) => `${Math.round(n * 100)}%`;
 const ratio = (num: number, den: number) => (den ? num / den : 0);
-const fmtDateTime = (d?: string | Date) =>
-  d ? new Date(d).toLocaleString() : "—";
+const fmtDateTime = (d?: string | Date) => (d ? new Date(d).toLocaleString() : "—");
+const fmtShort = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+function relative(d?: string | Date) {
+  if (!d) return "—";
+  const diff = Date.now() - new Date(d).getTime();
+  const mins = Math.round(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
 
 function median(values: number[]) {
   if (!values.length) return 0;
@@ -167,60 +172,50 @@ function median(values: number[]) {
   return arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
 }
 
-/* ------------------------------- Sparkline -------------------------------- */
-const Sparkline: React.FC<{ values: number[] }> = ({ values }) => {
-  const w = 160;
-  const h = 40;
-  if (!values.length) return null;
+/* ------------------------------- Area chart -------------------------------- */
+/** Minimal responsive area chart: one series, brand color, no gridline noise. */
+function AreaChart({ values, labels }: { values: number[]; labels: string[] }) {
+  const w = 640;
+  const h = 160;
+  const pad = 8;
   const max = Math.max(...values, 1);
-  const stepX = w / (values.length - 1 || 1);
-
-  const pts = values.map((v, i) => {
-    const x = i * stepX;
-    const y = h - (v / max) * (h - 2) - 1;
-    return `${x},${y}`;
-  });
+  const step = (w - pad * 2) / Math.max(values.length - 1, 1);
+  const pts = values.map((v, i) => [pad + i * step, h - pad - (v / max) * (h - pad * 2)] as const);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${h} L${pts[0][0].toFixed(1)},${h} Z`;
+  const [lx, ly] = pts[pts.length - 1];
 
   return (
-    <svg width={w} height={h} className="block">
-      <polyline
-        points={pts.join(" ")}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        opacity={0.9}
-      />
-    </svg>
+    <figure>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-40 w-full" role="img" aria-label="Parcels created per day, last 14 days">
+        <defs>
+          <linearGradient id="ov-fill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#5c5651" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#5c5651" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1={0} x2={w} y1={h * f} y2={h * f} stroke="#ecebe6" strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
+        ))}
+        <path d={area} fill="url(#ov-fill)" />
+        <path d={line} fill="none" stroke="#26231f" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <circle cx={lx} cy={ly} r={4} fill="#fff" stroke="#26231f" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <figcaption className="mt-2 flex justify-between text-[11px] text-[var(--text-faint)]">
+        <span>{labels[0]}</span>
+        <span>{labels[Math.floor(labels.length / 2)]}</span>
+        <span>Today</span>
+      </figcaption>
+    </figure>
   );
-};
+}
 
-/* ------------------------------ Styled Tiles ------------------------------ */
-const Tile: React.FC<
-  React.PropsWithChildren<{ title: string; icon?: React.ReactNode; right?: React.ReactNode }>
-> = ({ title, children, icon, right }) => {
-  return (
-    <div
-      className="rounded-2xl p-4 border border-[var(--bg-general-lighter)] custom-black-white-theme-switch-bg"
-      style={{ background: "var(--card-bg, transparent)" }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {icon ? <div className="opacity-80">{icon}</div> : null}
-          <Text size="sm" c="dimmed">
-            {title}
-          </Text>
-        </div>
-        {right}
-      </div>
-      <div className="mt-2">{children}</div>
-    </div>
-  );
-};
+const panel = "rounded-xl border border-[var(--border-subtle)] bg-white";
 
 export default function AdminOverview() {
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
   const [parcels, setParcels] = useState<IParcel[]>([]);
-  const [keyOpen, setKeyOpen] = useState(false);
 
   // UI state
   const [search, setSearch] = useState("");
@@ -251,18 +246,15 @@ export default function AdminOverview() {
     const now = new Date();
     const total = parcels.length;
 
-    // status counts
     const byStatus: Record<string, number> = {};
     for (const p of parcels) {
       const s = (p.currentStatus as StatusKey) ?? "UNKNOWN";
       byStatus[s] = (byStatus[s] ?? 0) + 1;
     }
 
-    // delivered stats
     const delivered = parcels.filter((p) => p.currentStatus === "DELIVERED");
     const deliveredRatio = ratio(delivered.length, total);
 
-    // average & median delivery time (days)
     const times = delivered
       .map((p) => {
         const end = p.actualDeliveryDate ? new Date(p.actualDeliveryDate) : null;
@@ -274,51 +266,51 @@ export default function AdminOverview() {
     const avgDays = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0;
     const medDays = median(times);
 
-    // on-time rate (delivered where actual <= ETA)
     const onTime = delivered.filter((p) => {
       if (!p.actualDeliveryDate || !p.estimatedDeliveryDate) return false;
       return new Date(p.actualDeliveryDate).getTime() <= new Date(p.estimatedDeliveryDate).getTime();
     }).length;
     const onTimeRate = ratio(onTime, delivered.length);
 
-    // at-risk: ETA passed & not delivered/cancelled
-    const atRisk = parcels.filter((p) => {
-      if (!p.estimatedDeliveryDate) return false;
-      const eta = new Date(p.estimatedDeliveryDate);
-      return eta.getTime() < now.getTime() && !["DELIVERED", "CANCELLED"].includes(p.currentStatus as string);
-    }).length;
+    // At risk: ETA passed and not delivered/cancelled. Most overdue first.
+    const atRiskList = parcels
+      .filter((p) => {
+        if (!p.estimatedDeliveryDate) return false;
+        const eta = new Date(p.estimatedDeliveryDate);
+        return eta.getTime() < now.getTime() && !["DELIVERED", "CANCELLED"].includes(p.currentStatus as string);
+      })
+      .sort((a, b) => new Date(a.estimatedDeliveryDate).getTime() - new Date(b.estimatedDeliveryDate).getTime());
 
-    // "in transit" group
     const inTransit =
-      (byStatus["DISPATCHED"] ?? 0) +
-      (byStatus["IN_TRANSIT"] ?? 0) +
-      (byStatus["ARRIVED"] ?? 0) +
-      (byStatus["CUSTOMS"] ?? 0);
+      (byStatus["DISPATCHED"] ?? 0) + (byStatus["IN_TRANSIT"] ?? 0) + (byStatus["ARRIVED"] ?? 0) + (byStatus["CUSTOMS"] ?? 0);
 
-    // sparkline data: last 14 days creation counts
+    // Creation counts for the last 14 days.
     const created = parcels.map((p) => new Date(p.createdAt).getTime());
-    const nowMs = now.getTime();
-    const rangeCount = (start: number, end: number) =>
-      created.filter((t) => t >= start && t < end).length;
-
+    const labels: string[] = [];
     const days = [...Array(14)].map((_, i) => {
-      const start = new Date(nowMs - (13 - i) * dayMs);
+      const start = new Date(now.getTime() - (13 - i) * dayMs);
       start.setHours(0, 0, 0, 0);
-      const end = new Date(start.getTime() + dayMs);
-      return rangeCount(start.getTime(), end.getTime());
+      labels.push(fmtShort(start));
+      const end = start.getTime() + dayMs;
+      return created.filter((t) => t >= start.getTime() && t < end).length;
     });
+    const created14 = days.reduce((a, b) => a + b, 0);
 
     return {
       total,
       byStatus,
       deliveredRatio,
+      delivered: delivered.length,
       avgDays,
       medDays,
       onTimeRate,
       onTime,
-      atRisk,
+      atRisk: atRiskList.length,
+      atRiskList,
       inTransit,
       spark14: days,
+      sparkLabels: labels,
+      created14,
     };
   }, [parcels]);
 
@@ -336,10 +328,7 @@ export default function AdminOverview() {
   }, [parcels, search]);
 
   const tableRows = useMemo(
-    () =>
-      [...filtered]
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 10),
+    () => [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 8),
     [filtered]
   );
 
@@ -358,8 +347,7 @@ export default function AdminOverview() {
 
     // Attempt to enrich transport means if we only have an id/slim object
     const tmRef: any = p.transportMeans;
-    const id =
-      typeof tmRef === "string" ? tmRef : (tmRef?._id as string | undefined);
+    const id = typeof tmRef === "string" ? tmRef : (tmRef?._id as string | undefined);
 
     if (id) {
       setTmLoading(true);
@@ -375,234 +363,316 @@ export default function AdminOverview() {
     }
   };
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const openCount = analytics.total - (analytics.byStatus["DELIVERED"] ?? 0) - (analytics.byStatus["CANCELLED"] ?? 0);
+
   /* -------------------------------- Render -------------------------------- */
   return (
-    <div className="admin-page-container custom-black-white-theme-switch-bg">
+    <div className="admin-page-container">
       <AdminPageHeader
-        title="Dashboard Overview"
-        description="Monitor shipments, track analytics, and manage your logistics operations from a single dashboard."
-        breadcrumbs={[{ label: "Admin Dashboard" }]}
-        searchProps={{
-          value: search,
-          onChange: (e) => setSearch(e.currentTarget.value),
-          placeholder: "Search parcels by tracking ID, sender, receiver, or status",
+        title={greeting}
+        description={`${today} · Here's what's moving across your network.`}
+        secondaryActions={[
+          {
+            label: "Public tracking",
+            icon: <ArrowUpRight className="h-4 w-4" />,
+            onClick: () => window.open("/tracking", "_blank", "noopener"),
+          },
+        ]}
+        primaryAction={{
+          label: "Manage parcels",
+          icon: <ArrowRight className="h-4 w-4" />,
+          onClick: () => router.push("/admin-dashboard/parcels"),
         }}
       />
-      <CustomLoader loading={loading} />
 
-      {/* Secondary Action */}
-      <div className="mb-6 flex justify-end">
-        <Button component={Link} href="/admin-dashboard/parcels" color="#FF5A00" size="md">
-          Manage Parcels
-        </Button>
-      </div>
-
-      {/* Empty state */}
-      {!loading && parcels.length === 0 ? (
-        <Center className="py-20">
-          <div className="text-center max-w-md">
-            <div className="mx-auto mb-4 h-16 w-16 rounded-2xl flex items-center justify-center bg-[var(--bg-general-light)]/60">
-              <LuPackageSearch className="h-8 w-8 opacity-70" />
-            </div>
-            <h3 className="text-lg font-semibold mb-1 custom-black-white-theme-switch-text">
-              No parcels found
-            </h3>
-            <p className="text-sm text-gray-500">
-              When shipments start flowing, you’ll see live analytics, trends, and recent activity here.
-            </p>
-          </div>
-        </Center>
+      {loading ? (
+        <div className="grid gap-4 lg:grid-cols-12" aria-busy="true">
+          <div className={`${panel} h-72 animate-pulse bg-[var(--surface-muted)] lg:col-span-8`} />
+          <div className={`${panel} h-72 animate-pulse bg-[var(--surface-muted)] lg:col-span-4`} />
+          <div className={`${panel} h-80 animate-pulse bg-[var(--surface-muted)] lg:col-span-12`} />
+        </div>
+      ) : parcels.length === 0 ? (
+        <div className={`${panel} flex flex-col items-center px-6 py-20 text-center`}>
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-[var(--surface-muted)] text-[var(--text-faint)]">
+            <PackageSearch className="h-6 w-6" strokeWidth={1.5} />
+          </span>
+          <h2 className="mt-5 text-base font-semibold">No parcels yet</h2>
+          <p className="mt-1 max-w-sm text-sm text-[var(--text-muted)]">
+            When shipments start flowing, you&apos;ll see live analytics, trends and recent activity here.
+          </p>
+          <Link
+            href="/admin-dashboard/parcels"
+            className="mt-6 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-navy)] px-3.5 text-[13px] font-medium text-white hover:brightness-125"
+          >
+            Create the first parcel
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       ) : (
-        <>
-          {/* KPI Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <Tile title="Total Parcels" icon={<LuActivity />} right={<Badge variant="light">last 14d</Badge>}>
-              <Title order={2}>{analytics.total}</Title>
-              <div className="mt-2 opacity-80">
-                <Sparkline values={analytics.spark14} />
+        <div className="space-y-4">
+          {/* Headline metric + KPIs */}
+          <div className="grid gap-4 lg:grid-cols-12">
+            <section className={`${panel} p-6 lg:col-span-8`}>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="text-[13px] text-[var(--text-muted)]">Shipments in motion</p>
+                  <p className="mt-1 text-5xl font-semibold tabular-nums tracking-[-0.03em]">{analytics.inTransit}</p>
+                  <p className="mt-2 text-[13px] text-[var(--text-muted)]">
+                    <span className="font-medium text-[var(--text-strong)]">{openCount}</span> open of{" "}
+                    <span className="font-medium text-[var(--text-strong)]">{analytics.total}</span> total parcels
+                  </p>
+                </div>
+                <div className="rounded-lg bg-[var(--surface-page)] px-3 py-2 text-right">
+                  <p className="text-[11px] text-[var(--text-faint)]">Created · last 14 days</p>
+                  <p className="text-lg font-semibold tabular-nums">{analytics.created14}</p>
+                </div>
               </div>
-            </Tile>
-
-            <Tile title="In Transit" icon={<LuActivity />}>
-              <Title order={2}>{analytics.inTransit}</Title>
-              <Text size="xs" c="dimmed" className="mt-1">
-                dispatched • in-transit • arrived • customs
-              </Text>
-            </Tile>
-
-            <Tile title="Delivered Ratio" icon={<LuTrendingUp />}>
-              <Title order={2}>{pct(analytics.deliveredRatio)}</Title>
-              <Text size="xs" c="dimmed" className="mt-1">
-                {analytics.onTime} on time • {pct(analytics.onTimeRate)}
-              </Text>
-            </Tile>
-
-            <Tile title="Avg Delivery Time" icon={<LuClock3 />}>
-              <Title order={2}>{analytics.avgDays.toFixed(1)}d</Title>
-              <Text size="xs" c="dimmed" className="mt-1">
-                median {analytics.medDays.toFixed(1)}d
-              </Text>
-            </Tile>
-          </div>
-
-          {/* Status Breakdown */}
-          <div
-            className="rounded-2xl p-4 border border-[var(--bg-general-lighter)] custom-black-white-theme-switch-bg mb-6"
-            style={{ background: "var(--card-bg, transparent)" }}
-          >
-            <Group justify="space-between" mb="sm">
-              <Group gap="xs">
-                <Title order={4}>Status Breakdown</Title>
-                <Button variant="subtle" size="xs" onClick={() => setKeyOpen(true)}>
-                  status key
-                </Button>
-              </Group>
-              <Button component={Link} href="/admin-dashboard/parcels" variant="light" color="#FF5A00" size="xs">
-                View all
-              </Button>
-            </Group>
-
-            <Group mt="sm" gap="xs">
-              <Badge variant="dot" color="red">
-                At-risk: {analytics.atRisk}
-              </Badge>
-              <Badge variant="outline" color="gray">
-                Open/pending:{" "}
-                {analytics.total -
-                  (analytics.byStatus["DELIVERED"] ?? 0) -
-                  (analytics.byStatus["CANCELLED"] ?? 0)}
-              </Badge>
-            </Group>
-          </div>
-
-          {/* Recent Parcels (borderless, menu actions) */}
-          <div
-            className="rounded-2xl p-4 border border-[var(--bg-general-lighter)] custom-black-white-theme-switch-bg"
-            style={{ background: "var(--card-bg, transparent)" }}
-          >
-            <Group justify="space-between" mb="md" align="end">
-              <div>
-                <Title order={4}>Recent Parcels</Title>
-                <Text size="xs" c="dimmed">
-                  showing {tableRows.length} of {filtered.length} match{filtered.length === 1 ? "" : "es"}
-                </Text>
+              <div className="relative mt-6">
+                <AreaChart values={analytics.spark14} labels={analytics.sparkLabels} />
+                {analytics.created14 === 0 && (
+                  <p className="absolute inset-x-0 top-14 text-center text-[13px] text-[var(--text-faint)]">
+                    No new parcels in the last 14 days
+                  </p>
+                )}
               </div>
-              <Group gap="xs">
-                <TextInput
-                  value={search}
-                  onChange={(e) => setSearch(e.currentTarget.value)}
-                  placeholder="Search by tracking ID, name, or status"
-                  leftSection={<LuSearch size={16} />}
-                  miw={280}
-                />
-                <Button component={Link} href="/admin-dashboard/parcels" variant="light" color="#FF5A00">
-                  View all
-                </Button>
-              </Group>
-            </Group>
+            </section>
 
-            <Table.ScrollContainer minWidth={700} className="custom_table_scroll">
-              <Table
-                highlightOnHover
-                withRowBorders={false}
-                withColumnBorders={false}
-                className="custom_table borderless"
-                data={{
-                  head: ["Tracking ID", "Sender → Receiver", "Status", "Actions"],
-                  body: tableRows.map((p) => [
-                    p.description ? (
-                      <Tooltip key="tid-tp" label={p.description} withArrow>
-                        <Text span fw={600} style={{ textDecoration: "underline" }}>
-                          {p.trackingId}
-                        </Text>
-                      </Tooltip>
-                    ) : (
-                      <Text key="tid" span fw={600}>
-                        {p.trackingId}
-                      </Text>
-                    ),
-                    `${p.sender?.name ?? "—"} → ${p.receiver?.name ?? "—"}`,
-                    <Badge
-                      key="status"
-                      variant="light"
-                      color={STATUS_COLOR[p.currentStatus as StatusKey] ?? "gray"}
-                    >
-                      {p.currentStatus ?? "—"}
-                    </Badge>,
-                    <Menu key={`${p._id}-menu`} shadow="md" width={240} position="bottom-end" withinPortal>
-                      <Menu.Target>
-                        <Button variant="subtle" size="xs">
-                          <FaEllipsisV />
-                        </Button>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item leftSection={<LuEye />} onClick={() => openDetails(p)}>
-                          View details
-                        </Menu.Item>
-                        <Menu.Item leftSection={<LuCopy />} onClick={() => copy(p.trackingId)}>
-                          Copy tracking ID
-                        </Menu.Item>
-                      </Menu.Dropdown>
-                    </Menu>,
-                  ]),
-                }}
-              />
-            </Table.ScrollContainer>
+            <section className={`${panel} divide-y divide-[var(--border-subtle)] lg:col-span-4`}>
+              <div className="p-5">
+                <div className="flex items-center justify-between text-[13px] text-[var(--text-muted)]">
+                  Delivered
+                  <CheckCircle2 className="h-4 w-4 text-[var(--brand-navy)]" strokeWidth={1.75} />
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">{pct(analytics.deliveredRatio)}</p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                  <div className="h-full rounded-full bg-[var(--brand-navy)]" style={{ width: pct(analytics.deliveredRatio) }} />
+                </div>
+                <p className="mt-2 text-xs text-[var(--text-faint)]">
+                  {analytics.delivered} delivered · {analytics.delivered ? `${pct(analytics.onTimeRate)} on time` : "no deliveries yet"}
+                </p>
+              </div>
+              <div className="p-5">
+                <div className="flex items-center justify-between text-[13px] text-[var(--text-muted)]">
+                  Avg. delivery time
+                  <Clock3 className="h-4 w-4 text-[var(--text-faint)]" strokeWidth={1.75} />
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">
+                  {analytics.avgDays ? `${analytics.avgDays.toFixed(1)} days` : "—"}
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-faint)]">
+                  {analytics.medDays ? `Median ${analytics.medDays.toFixed(1)} days, pickup to delivery` : "Needs pickup and delivery dates"}
+                </p>
+              </div>
+              <div className="p-5">
+                <div className="flex items-center justify-between text-[13px] text-[var(--text-muted)]">
+                  Past ETA
+                  <AlertTriangle
+                    className={`h-4 w-4 ${analytics.atRisk ? "text-[var(--accent-red)]" : "text-[var(--text-faint)]"}`}
+                    strokeWidth={1.75}
+                  />
+                </div>
+                <p className={`mt-1 text-2xl font-semibold tabular-nums ${analytics.atRisk ? "text-[var(--accent-red)]" : ""}`}>
+                  {analytics.atRisk}
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-faint)]">
+                  {analytics.atRisk ? "Open parcels whose estimated delivery has passed" : "Everything is on schedule"}
+                </p>
+              </div>
+            </section>
           </div>
-        </>
+
+          <div className="grid gap-4 lg:grid-cols-12">
+            {/* Recent shipments */}
+            <section className={`${panel} min-w-0 lg:col-span-8`}>
+              <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-[15px] font-semibold">Recent shipments</h2>
+                  <p className="text-xs text-[var(--text-faint)]">
+                    {search ? `${filtered.length} match${filtered.length === 1 ? "" : "es"}` : "Latest parcels created"}
+                  </p>
+                </div>
+                <div className="relative sm:w-64">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Filter by ID, name or status"
+                    aria-label="Filter recent shipments"
+                    className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-white pl-8 pr-3 text-[13px] outline-none placeholder:text-[var(--text-faint)] focus:border-[var(--brand-navy)] focus:ring-2 focus:ring-[var(--brand-navy)]/10"
+                  />
+                </div>
+              </div>
+
+              <DataTable containerClassName="!rounded-none !border-0" minWidth={640}>
+                <TableHead sticky={false}>
+                  <tr>
+                    <TableHeader>Tracking ID</TableHeader>
+                    <TableHeader>Route</TableHeader>
+                    <TableHeader>Status</TableHeader>
+                    <TableHeader>Created</TableHeader>
+                    <TableHeader align="right">
+                      <span className="sr-only">Actions</span>
+                    </TableHeader>
+                  </tr>
+                </TableHead>
+                <TableBody>
+                  {tableRows.length === 0 ? (
+                    <tr>
+                      <TableCell colSpan={5} className="py-10 text-center text-[var(--text-muted)]">
+                        No parcels match “{search}”.
+                      </TableCell>
+                    </tr>
+                  ) : (
+                    tableRows.map((p) => (
+                      <TableRow key={String(p._id)} onClick={() => openDetails(p)}>
+                        <TableCell>
+                          <span className="font-mono text-[12px] font-medium">{p.trackingId}</span>
+                          <span className="mt-0.5 block truncate text-xs text-[var(--text-faint)]">
+                            {p.sender?.name ?? "—"} → {p.receiver?.name ?? "—"}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <span className="block max-w-[220px] truncate">{p.fromLocation || "—"}</span>
+                          <span className="block max-w-[220px] truncate text-xs text-[var(--text-faint)]">to {p.toLocation || "—"}</span>
+                        </TableCell>
+                        <TableCell>
+                          <StatusPill status={p.currentStatus as string} />
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-[var(--text-muted)]">{relative(p.createdAt)}</TableCell>
+                        <TableCell className="text-right">
+                          <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                            <Menu shadow="md" width={200} position="bottom-end" withinPortal>
+                              <Menu.Target>
+                                <button
+                                  type="button"
+                                  aria-label={`Actions for ${p.trackingId}`}
+                                  className="grid h-8 w-8 place-items-center rounded-lg text-[var(--text-faint)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-strong)]"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </button>
+                              </Menu.Target>
+                              <Menu.Dropdown>
+                                <Menu.Item leftSection={<Eye className="h-4 w-4" />} onClick={() => openDetails(p)}>
+                                  View details
+                                </Menu.Item>
+                                <Menu.Item leftSection={<Copy className="h-4 w-4" />} onClick={() => copy(p.trackingId)}>
+                                  Copy tracking ID
+                                </Menu.Item>
+                                <Menu.Item
+                                  leftSection={<ArrowUpRight className="h-4 w-4" />}
+                                  onClick={() => window.open(`/tracking?trackingId=${encodeURIComponent(p.trackingId)}`, "_blank", "noopener")}
+                                >
+                                  Open public tracking
+                                </Menu.Item>
+                              </Menu.Dropdown>
+                            </Menu>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </DataTable>
+
+              <div className="border-t border-[var(--border-subtle)] px-5 py-3">
+                <Link
+                  href="/admin-dashboard/parcels"
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--brand-navy)] hover:underline"
+                >
+                  View all parcels
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </section>
+
+            <div className="space-y-4 lg:col-span-4">
+              {/* Status distribution */}
+              <section className={`${panel} p-5`}>
+                <h2 className="text-[15px] font-semibold">Status breakdown</h2>
+                <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[var(--surface-muted)]" role="img" aria-label="Parcel status distribution">
+                  {STATUS_META.map((m) => {
+                    const n = analytics.byStatus[m.key] ?? 0;
+                    return n ? (
+                      <div key={m.key} style={{ width: `${(n / analytics.total) * 100}%`, background: m.dot }} title={`${m.label}: ${n}`} />
+                    ) : null;
+                  })}
+                </div>
+                <ul className="mt-4 space-y-2.5">
+                  {STATUS_META.map((m) => {
+                    const n = analytics.byStatus[m.key] ?? 0;
+                    return (
+                      <li key={m.key} className="flex items-center gap-2.5 text-[13px]">
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: m.dot }} aria-hidden />
+                        <span className={`flex-1 ${n ? "" : "text-[var(--text-faint)]"}`}>{m.label}</span>
+                        <span className="tabular-nums text-[var(--text-faint)]">{n ? pct(n / analytics.total) : ""}</span>
+                        <span className={`w-6 text-right font-medium tabular-nums ${n ? "" : "text-[var(--text-faint)]"}`}>{n}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+
+              {/* Needs attention */}
+              <section className={panel}>
+                <div className="flex items-center justify-between px-5 pt-5">
+                  <h2 className="text-[15px] font-semibold">Needs attention</h2>
+                  {analytics.atRisk > 0 && (
+                    <span className="rounded-full bg-[var(--accent-red-50)] px-2 py-0.5 text-xs font-medium text-[var(--accent-red)]">
+                      {analytics.atRisk}
+                    </span>
+                  )}
+                </div>
+                {analytics.atRiskList.length === 0 ? (
+                  <div className="flex items-center gap-3 px-5 pb-5 pt-3 text-[13px] text-[var(--text-muted)]">
+                    <CheckCircle2 className="h-5 w-5 text-[var(--brand-navy)]" strokeWidth={1.75} />
+                    No overdue shipments.
+                  </div>
+                ) : (
+                  <ul className="mt-2 divide-y divide-[var(--border-subtle)] pb-1">
+                    {analytics.atRiskList.slice(0, 5).map((p) => {
+                      const daysLate = Math.max(1, Math.round((Date.now() - new Date(p.estimatedDeliveryDate).getTime()) / dayMs));
+                      return (
+                        <li key={String(p._id)}>
+                          <button
+                            type="button"
+                            onClick={() => openDetails(p)}
+                            className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-[var(--surface-muted)]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-mono text-[12px] font-medium">{p.trackingId}</p>
+                              <p className="truncate text-xs text-[var(--text-faint)]">{statusMeta(p.currentStatus as string).label} · {p.toLocation || "—"}</p>
+                            </div>
+                            <span className="shrink-0 text-xs font-medium text-[var(--accent-red)]">{daysLate}d late</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Status Key Modal */}
-      <Modal opened={keyOpen} onClose={() => setKeyOpen(false)} title={<Logo size="large" />} centered>
-        <div className="grid grid-cols-2 gap-3">
-          {(
-            [
-              "PENDING",
-              "DISPATCHED",
-              "IN_TRANSIT",
-              "ARRIVED",
-              "CUSTOMS",
-              "DELIVERED",
-              "CANCELLED",
-            ] as StatusKey[]
-          ).map((k) => (
-            <Group key={k} gap="xs">
-              <Badge color={STATUS_COLOR[k] ?? "gray"} variant="light">
-                {k}
-              </Badge>
-              <Text size="sm" c="dimmed">
-                {k.replaceAll("_", " ").toLowerCase()}
-              </Text>
-            </Group>
-          ))}
-        </div>
-      </Modal>
-
       {/* Details Modal — FULL parcel data */}
-      <Modal
+      <AdminModal
         opened={!!detailsParcel}
         onClose={() => {
           setDetailsParcel(null);
           setTmDetails(null);
         }}
-        centered
-        size="xl"
-        title={
-          <Group gap="sm" align="center">
-            <Logo size="large" />
-            <Text fw={700} size="lg">
-              {detailsParcel ? `Parcel — ${detailsParcel.trackingId}` : "Parcel details"}
-            </Text>
-            {detailsParcel && (
-              <Badge variant="light" color={STATUS_COLOR[detailsParcel.currentStatus as StatusKey] ?? "gray"}>
-                {detailsParcel.currentStatus}
-              </Badge>
-            )}
-          </Group>
-        }
+        size={900}
+        icon={<PackageSearch />}
+        title={<span className="font-mono text-[16px]">{detailsParcel?.trackingId ?? "Parcel details"}</span>}
+        description={detailsParcel?.description || "Shipment details"}
+        meta={detailsParcel ? <span className="mt-1 shrink-0"><StatusPill status={detailsParcel.currentStatus as string} /></span> : null}
       >
         {detailsParcel && (
-          <ScrollArea.Autosize mah="72vh" type="auto">
+          <div>
             {/* Summary */}
             <SimpleGrid cols={{ base: 1, sm: 3 }} className="mb-3">
               <div>
@@ -920,9 +990,9 @@ export default function AdminOverview() {
                 </Table.ScrollContainer>
               </>
             ) : null}
-          </ScrollArea.Autosize>
+          </div>
         )}
-      </Modal>
+      </AdminModal>
     </div>
   );
 }

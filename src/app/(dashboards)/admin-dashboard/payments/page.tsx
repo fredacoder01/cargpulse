@@ -30,6 +30,9 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { humanize } from "@/lib/utils/humanize";
+import { StatCard } from "@/components/admin/StatCard";
+import { MoreHorizontal } from "lucide-react";
 
 const UpdatePaymentSchema = z.object({
     status: z.nativeEnum(PaymentStatus),
@@ -255,7 +258,7 @@ export default function PaymentsPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -287,7 +290,7 @@ export default function PaymentsPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -300,7 +303,7 @@ export default function PaymentsPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -309,18 +312,18 @@ export default function PaymentsPage() {
                                         setStatusFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Statuses</option>
                                     {Object.values(PaymentStatus).map((status) => (
                                         <option key={status} value={status}>
-                                            {status}
+                                            {humanize(status)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Paid Status
                                 </label>
                                 <select
@@ -329,7 +332,7 @@ export default function PaymentsPage() {
                                         setPaidFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="paid">Paid</option>
@@ -344,25 +347,7 @@ export default function PaymentsPage() {
             {/* Analytics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {analytics.map((item, index) => (
-                    <Card key={index} className="border border-[var(--bg-general-light)]">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{item.title}</p>
-                                <p className="text-2xl font-bold custom-black-white-theme-switch-text">
-                                    {item.value}
-                                </p>
-                            </div>
-                            <div
-                                className="p-3 rounded-lg"
-                                style={{
-                                    backgroundColor: `${item.color}20`,
-                                    color: item.color,
-                                }}
-                            >
-                                {item.icon}
-                            </div>
-                        </div>
-                    </Card>
+                    <StatCard key={index} title={item.title} value={item.value} icon={item.icon} color={item.color} />
                 ))}
             </div>
 
@@ -418,7 +403,7 @@ export default function PaymentsPage() {
                                                 variant="light"
                                                 size="sm"
                                             >
-                                                {payment.status}
+                                                {humanize(payment.status)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="custom-black-white-theme-switch-text text-sm font-mono">
@@ -469,9 +454,7 @@ export default function PaymentsPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -481,12 +464,12 @@ export default function PaymentsPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+                        <div className="mt-4 flex justify-end">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     )}
@@ -499,17 +482,17 @@ export default function PaymentsPage() {
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
                                     value={control._formValues.status || PaymentStatus.PENDING}
                                     onChange={(e) => setValue("status", e.target.value as PaymentStatus)}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     {Object.values(PaymentStatus).map((status) => (
                                         <option key={status} value={status}>
-                                            {status}
+                                            {humanize(status)}
                                         </option>
                                     ))}
                                 </select>
@@ -616,16 +599,16 @@ export default function PaymentsPage() {
                                     label="Mark as Paid"
                                     checked={field.value}
                                     onChange={field.onChange}
-                                    color="#FF5A00"
+                                    color="brandOrange"
                                 />
                             )}
                         />
 
-                        <div className="flex justify-end gap-2 mt-6">
+                        <div className="admin-modal-footer">
                             <Button variant="outline" onClick={closeModal} disabled={loading}>
                                 Cancel
                             </Button>
-                            <Button type="submit" loading={loading} color="#FF5A00">
+                            <Button type="submit" loading={loading} color="brandOrange">
                                 Update
                             </Button>
                         </div>
@@ -647,21 +630,21 @@ export default function PaymentsPage() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Amount</p>
+                                <p className="admin-dt">Amount</p>
                                 <p className="text-2xl font-bold custom-black-white-theme-switch-text">
                                     {detailsPayment.currency} {detailsPayment.amount.toFixed(2)}
                                 </p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge color={STATUS_COLORS[detailsPayment.status] as any} variant="light">
-                                    {detailsPayment.status}
+                                    {humanize(detailsPayment.status)}
                                 </Badge>
                             </div>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Parcel ID</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Parcel ID</p>
                             <Link
                                 href={`/admin-dashboard/parcels?search=${detailsPayment.parcelId}`}
                                 className="text-blue-600 dark:text-blue-400 hover:underline"
@@ -672,7 +655,7 @@ export default function PaymentsPage() {
 
                         {detailsPayment.transactionId && (
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Transaction ID</p>
+                                <p className="admin-dt">Transaction ID</p>
                                 <p className="custom-black-white-theme-switch-text font-mono">
                                     {detailsPayment.transactionId}
                                 </p>
@@ -681,21 +664,21 @@ export default function PaymentsPage() {
 
                         {detailsPayment.reference && (
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Reference</p>
+                                <p className="admin-dt">Reference</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsPayment.reference}</p>
                             </div>
                         )}
 
                         {detailsPayment.description && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Description</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Description</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsPayment.description}</p>
                             </div>
                         )}
 
                         {detailsPayment.notes && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Notes</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Notes</p>
                                 <p className="custom-black-white-theme-switch-text whitespace-pre-wrap">
                                     {detailsPayment.notes}
                                 </p>
@@ -703,8 +686,8 @@ export default function PaymentsPage() {
                         )}
 
                         {detailsPayment.proofOfPayment && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Proof of Payment</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Proof of Payment</p>
                                 <a
                                     href={detailsPayment.proofOfPayment}
                                     target="_blank"
@@ -716,16 +699,16 @@ export default function PaymentsPage() {
                             </div>
                         )}
 
-                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Created</p>
+                                <p className="admin-dt">Created</p>
                                 <p className="custom-black-white-theme-switch-text">
                                     {new Date(detailsPayment.createdAt).toLocaleString()}
                                 </p>
                             </div>
                             {detailsPayment.paidAt && (
                                 <div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Paid At</p>
+                                    <p className="admin-dt">Paid At</p>
                                     <p className="custom-black-white-theme-switch-text">
                                         {new Date(detailsPayment.paidAt).toLocaleString()}
                                     </p>

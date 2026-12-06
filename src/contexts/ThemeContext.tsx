@@ -23,8 +23,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
     useEffect(() => {
         // This code will only run on the client side
-        const savedTheme = localStorage.getItem("theme") as Theme | null;
-        const initialTheme = savedTheme || "light";
+        // The site is light-only; ignore any previously saved "dark" preference.
+        const initialTheme: Theme = "light";
 
         setTheme(initialTheme);
         setColorScheme(initialTheme);

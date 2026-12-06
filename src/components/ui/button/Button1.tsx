@@ -12,6 +12,7 @@ const Button1: React.FC<Button1Props> = ({
     text,
     type = "submit",
     onClick,
+    className,
     ...props
 }) => {
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -25,7 +26,12 @@ const Button1: React.FC<Button1Props> = ({
             type={type}
             disabled={isLoading}
             onClick={handleClick}
-            className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium rounded-lg bg-[var(--bg-general)] text-white disabled:opacity-50 cursor-pointer"
+            className={[
+                "flex h-10 w-full cursor-pointer items-center justify-center rounded-[var(--radius-md)] bg-[var(--brand-navy)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--brand-navy-600)] disabled:opacity-50",
+                className,
+            ]
+                .filter(Boolean)
+                .join(" ")}
             {...props}
         >
             {isLoading ? loadingText : text}

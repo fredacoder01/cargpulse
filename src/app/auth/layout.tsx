@@ -1,88 +1,50 @@
-import GridShape from "@/components/common/GridShape";
 import Logo from "@/components/common/Logo";
+import { GridBackdrop } from "@/components/site/ui";
 import React from "react";
-import { MdLocalShipping, MdSchedule, MdSecurity, MdTrackChanges } from "react-icons/md";
+import { Globe, Headphones, PackageSearch, ShieldCheck } from "lucide-react";
 
-export default function AuthLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="relative p-6 sm:p-0 z-1 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text">
-            <div className="relative flex lg:flex-row w-full h-screen justify-center flex-col sm:p-0">
-                {children}
-                <div className="lg:w-1/2 w-full h-full lg:grid items-center hidden border-l border-[var(--bg-general-light)] px-1">
-                    <div className="relative items-center justify-center flex z-1">
-                        {/* <!-- ===== Common Grid Shape Start ===== --> */}
-                        <GridShape />
-                        <div className="flex flex-col max-w-xl w-full">
-                            <Logo size="xlarge" />
-                            <br />
-                            <br />
-                            <p className="custom-black-white-theme-switch-text text-lg font-medium text-right leading-relaxed">
-                                Your Trusted Partner in Global Logistics. <br />
-                                Experience seamless shipping with real-time tracking, <br />
-                                secure handling, and 24/7 customer support—all in one platform.
-                            </p>
+const features = [
+  { icon: PackageSearch, title: "Real-time tracking", body: "Milestones and live route points" },
+  { icon: Globe, title: "Global network", body: "Ocean, air, road and rail lanes" },
+  { icon: Headphones, title: "24/7 support", body: "Exception desk for active shipments" },
+  { icon: ShieldCheck, title: "Secure handling", body: "Documented, insured cargo moves" },
+];
 
-                            {/* Features Grid */}
-                            <div className="mt-8 grid grid-cols-2 gap-4">
-                                <div className="flex items-center gap-3 p-3 border border-[var(--bg-general-light)] rounded-lg">
-                                    <div className="w-10 h-10 bg-[var(--bg-general-lighter)] rounded-lg flex items-center justify-center">
-                                        <MdTrackChanges className="text-[var(--bg-general)]" size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold text-sm">Real-time Tracking</h4>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">Live updates</p>
-                                    </div>
-                                </div>
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="admin-theme relative z-1 bg-white p-6 text-[var(--text-strong)] sm:p-0">
+      <div className="relative flex h-screen w-full flex-col justify-center sm:p-0 lg:flex-row">
+        {children}
 
-                                <div className="flex items-center gap-3 p-3 border border-[var(--bg-general-light)] rounded-lg">
-                                    <div className="w-10 h-10 bg-[var(--bg-general-lighter)] rounded-lg flex items-center justify-center">
-                                        <MdLocalShipping className="text-[var(--bg-general)]" size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold text-sm">Global Network</h4>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">150+ Countries</p>
-                                    </div>
-                                </div>
+        {/* Brand panel */}
+        <div className="relative hidden h-full w-full overflow-hidden bg-charcoal-950 lg:flex lg:w-1/2 lg:items-center">
+          <GridBackdrop onDark />
+          <div className="relative mx-auto w-full max-w-lg px-12">
+            <Logo tone="onDark" asLink={false} className="h-16" />
+            <h2 className="mt-12 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-white">
+              Every shipment, one clear view.
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-white/60">
+              Bookings, documentation and milestone tracking, aligned with how your cargo actually moves.
+            </p>
 
-                                <div className="flex items-center gap-3 p-3 border border-[var(--bg-general-light)] rounded-lg">
-                                    <div className="w-10 h-10 bg-[var(--bg-general-lighter)] rounded-lg flex items-center justify-center">
-                                        <MdSchedule className="text-[var(--bg-general)]" size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold text-sm">24/7 Support</h4>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">Always available</p>
-                                    </div>
-                                </div>
+            <ul className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10">
+              {features.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="bg-charcoal-950 p-5">
+                  <Icon className="h-5 w-5 text-ember-300" strokeWidth={1.75} aria-hidden />
+                  <p className="mt-4 text-sm font-medium text-white">{title}</p>
+                  <p className="mt-1 text-[13px] text-white/50">{body}</p>
+                </li>
+              ))}
+            </ul>
 
-                                <div className="flex items-center gap-3 p-3 border border-[var(--bg-general-light)] rounded-lg">
-                                    <div className="w-10 h-10 bg-[var(--bg-general-lighter)] rounded-lg flex items-center justify-center">
-                                        <MdSecurity className="text-[var(--bg-general)]" size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold text-sm">Secure Handling</h4>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">Protected delivery</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Trust Badge */}
-                            <div className="mt-6 p-4 border border-[var(--bg-general-light)] rounded-lg bg-[var(--bg-general-lighter)]">
-                                <h3 className="text-[var(--bg-general)] font-semibold mb-2 flex items-center gap-2">
-                                    <MdSecurity size={16} />
-                                    Trusted & Secure
-                                </h3>
-                                <p className="text-sm custom-black-white-theme-switch-text">
-                                    All shipments are fully insured and tracked. Your packages are protected from pickup to delivery with our comprehensive security measures.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <p className="mt-10 text-xs text-white/35">
+              Cargo insurance and handling standards vary by lane and commodity; your account team confirms cover
+              before departure.
+            </p>
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 }

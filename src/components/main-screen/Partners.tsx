@@ -2,112 +2,80 @@
 
 import React from "react";
 import Image from "next/image";
-import SlideFadeContainer from "../features/SlideFadeContainer";
+import { Container, Reveal, Section, SectionHeading } from "../site/ui";
+import { SITE_IMAGES } from "@/lib/services-catalog";
 
-type Partner = {
-    name: string;
-    logo: string;
-    width?: number;
-    height?: number;
-};
+const sectors = [
+    {
+        title: "Retail & e-commerce",
+        description: "Seasonal peaks, store replenishment and cross-border parcels.",
+        image: SITE_IMAGES.parcels,
+    },
+    {
+        title: "Industrial & energy",
+        description: "Machinery, spare parts and heavy-lift project cargo.",
+        image: SITE_IMAGES.projectSite,
+    },
+    {
+        title: "Food, agri & healthcare",
+        description: "Temperature-sensitive and regulated goods, handled to spec.",
+        image: SITE_IMAGES.distribution,
+    },
+];
 
-const Partners: React.FC = () => {
-    const partners: Partner[] = [
-        { name: "GIGABYTE", logo: "/images/gigabyte.png", width: 220, height: 80 },
-        { name: "TEXAS", logo: "/images/texas.png", width: 200, height: 80 },
-        { name: "Tangem", logo: "/images/tangem.png", width: 200, height: 80 },
-        { name: "SF Express", logo: "/images/sf.png", width: 180, height: 80 },
-        { name: "Amazon", logo: "/images/amazon.png", width: 200, height: 80 },
-        { name: "Go Pass", logo: "/images/gopass.png", width: 200, height: 80 },
-    ];
+const partners = [
+    "Harborline Retail",
+    "Veltex Industrial",
+    "Nordic Components",
+    "Pacific Agri Foods",
+    "Sterling MedTech",
+    "Crescent Energy",
+];
 
-    return (
-        <section className="relative py-14 bg-white dark:bg-gray-900 overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(var(--bg-general)_1px,transparent_1px)] [background-size:20px_20px]" />
+const Partners: React.FC = () => (
+    <Section tone="white" id="partners">
+        <Container>
+            <SectionHeading
+                eyebrow="Industries"
+                title="Sectors we move cargo for."
+                description="Retail, industrial, food, healthcare and energy shippers across the major trade corridors."
+            />
+            <div className="grid gap-5 md:grid-cols-3">
+                {sectors.map((s, i) => (
+                    <Reveal key={s.title} delay={i * 0.06}>
+                        <figure className="group relative aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[4/3] md:aspect-[3/4]">
+                            <Image
+                                src={s.image}
+                                alt=""
+                                fill
+                                sizes="(max-width: 768px) 100vw, 33vw"
+                                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/85 via-charcoal-950/10 to-transparent" aria-hidden />
+                            <figcaption className="absolute inset-x-0 bottom-0 p-6 text-white">
+                                <p className="text-lg font-semibold tracking-tight">{s.title}</p>
+                                <p className="mt-1 text-sm text-white/70">{s.description}</p>
+                            </figcaption>
+                        </figure>
+                    </Reveal>
+                ))}
             </div>
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Header */}
-                <div className="text-center mb-16">
-                    <SlideFadeContainer direction="top" delay={0.1}>
-                        <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                            Our Partners
-                        </h2>
-                    </SlideFadeContainer>
-
-                    <SlideFadeContainer direction="top" delay={0.2}>
-                        <h3 className="text-xl lg:text-2xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                            Our Trusted Collaborators
-                        </h3>
-                    </SlideFadeContainer>
-                </div>
-
-                {/* Partners Grid */}
-                <SlideFadeContainer direction="bottom" delay={0.25}>
-                    <ul
-                        className="grid grid-cols-2 sm:grid-cols-3 gap-5 sm:gap-6 lg:gap-8"
-                        aria-label="Partner logos"
-                    >
-                        {partners.map((p, i) => (
-                            <li key={p.name}>
-                                <div
-                                    className="group relative h-full w-full rounded-md border border-gray-200/80 dark:border-gray-700/70 bg-gray-50/70 dark:bg-gray-800/70 backdrop-blur-sm p-6 sm:p-7 flex items-center justify-center overflow-hidden
-                             transition-all duration-500 hover:shadow-md hover:border-[var(--bg-general)]"
-                                    aria-label={p.name}
-                                    title={p.name}
-                                >
-
-                                    {/* Logo wrapper ensures consistent sizing */}
-                                    <div
-                                        className="relative w-full max-w-[220px] aspect-[3/1] sm:aspect-[5/2] flex items-center justify-center"
-                                    >
-                                        <Image
-                                            src={p.logo}
-                                            alt={`${p.name} logo`}
-                                            width={p.width ?? 220}
-                                            height={p.height ?? 80}
-                                            loading="lazy"
-                                            sizes="(max-width: 640px) 160px, (max-width: 1024px) 200px, 220px"
-                                        />
-                                    </div>
-
-                                    {/* Top-right glow dot */}
-                                    <span className="pointer-events-none absolute -top-2 -right-2 size-14 rounded-full bg-[var(--bg-general)]/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                                    {/* Screen-reader fallback */}
-                                    <span className="sr-only">{p.name}</span>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </SlideFadeContainer>
-
-                {/* Trust Badge */}
-                <SlideFadeContainer direction="bottom" delay={0.45}>
-                    <div className="text-center mt-16">
-                        <div className="inline-flex items-center gap-4 bg-gray-100/70 dark:bg-gray-800/70 px-8 py-4 rounded-2xl border border-gray-200 dark:border-gray-700 backdrop-blur">
-                            <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-1">
-                                    {[...Array(5)].map((_, i) => (
-                                        <div
-                                            key={i}
-                                            className="w-2 h-2 bg-[var(--bg-general)] rounded-full animate-pulse"
-                                            style={{ animationDelay: `${i * 0.18}s` }}
-                                        />
-                                    ))}
-                                </div>
-                                <span className="text-gray-700 dark:text-gray-300 font-medium text-sm">
-                                    Trusted by industry leaders worldwide
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </SlideFadeContainer>
+            <div className="mt-16 border-t border-line pt-10">
+                <p className="text-center text-sm text-mute">Representative relationships</p>
+                <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6" aria-label="Representative clients">
+                    {partners.map((p) => (
+                        <li key={p} className="text-center text-[15px] font-semibold tracking-tight text-faint">
+                            {p}
+                        </li>
+                    ))}
+                </ul>
+                <p className="mt-6 text-center text-xs text-faint">
+                    Names shown are illustrative examples for marketing purposes.
+                </p>
             </div>
-        </section>
-    );
-};
+        </Container>
+    </Section>
+);
 
 export default Partners;

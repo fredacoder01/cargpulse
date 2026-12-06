@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Modal, Button, Group } from "@mantine/core";
-import Logo from "../common/Logo";
+import { Modal } from "@mantine/core";
+import { AlertTriangle, HelpCircle } from "lucide-react";
+import { Button } from "@/components/ui/button/Button";
 
 interface ConfirmationModalProps {
   opened: boolean;
@@ -15,6 +16,8 @@ interface ConfirmationModalProps {
   confirmLabel?: string;
   cancelLabel?: string;
   confirmColor?: string;
+  /** "danger" for destructive actions. Defaults to danger when the title mentions delete/remove. */
+  tone?: "danger" | "default";
   zIndex?: number;
 }
 
@@ -26,11 +29,15 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   message,
   loading = false,
   error = null,
-  confirmLabel = "Confirm",
+  confirmLabel,
   cancelLabel = "Cancel",
-  confirmColor = "#2ECC71",
+  confirmColor,
+  tone,
   zIndex = 10000, // IMPORTANT: always above other modals
 }) => {
+  const danger = tone ? tone === "danger" : /delete|remove/i.test(title);
+  const Icon = danger ? AlertTriangle : HelpCircle;
+
   return (
     <Modal
       opened={opened}
@@ -43,33 +50,40 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       zIndex={zIndex}
       closeOnClickOutside={!loading}
       closeOnEscape={!loading}
-      withCloseButton={!loading}
-      overlayProps={{ opacity: 0.55, blur: 2 }}
+      withCloseButton={false}
+      overlayProps={{ backgroundOpacity: 0.35, blur: 2, color: "#1a1715" }}
       trapFocus
-      title={<Logo size="large" />}
+      radius="lg"
+      size={420}
+      padding={0}
     >
-      <div className="text-lg font-bold custom-black-white-theme-switch-text">
-        {title}
-      </div>
-
-      <div className="mt-2 text-sm custom-black-white-theme-switch-text">
-        {message}
-      </div>
-
-      {error ? (
-        <div className="mt-3 text-sm text-red-600 dark:text-red-400 font-semibold">
-          {error}
+      <div className="flex gap-4 p-6">
+        <span
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+            danger ? "bg-[var(--accent-red-50)] text-[var(--accent-red)]" : "bg-[var(--brand-navy-50)] text-[var(--brand-navy)]"
+          }`}
+        >
+          <Icon className="h-5 w-5" strokeWidth={2} />
+        </span>
+        <div className="min-w-0 pt-1.5">
+          <h2 className="text-[15px] font-semibold text-[var(--text-strong)]">{title}</h2>
+          <div className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-muted)]">{message}</div>
+          {error ? <p className="mt-3 text-[13px] font-medium text-[var(--accent-red)]">{error}</p> : null}
         </div>
-      ) : null}
-
-      <Group justify="flex-end" mt="lg" gap="sm">
-        <Button variant="outline" onClick={onClose} disabled={loading}>
+      </div>
+      <div className="flex justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--surface-page)]/60 px-6 py-4">
+        <Button variant="outline" color="#615b56" size="sm" onClick={onClose} disabled={loading} className="!border-[var(--border-subtle)] !text-[var(--text-strong)]">
           {cancelLabel}
         </Button>
-        <Button onClick={onConfirm} loading={loading} color={confirmColor}>
-          {confirmLabel}
+        <Button
+          size="sm"
+          onClick={onConfirm}
+          loading={loading}
+          color={confirmColor ?? (danger ? "var(--accent-red)" : "var(--brand-navy)")}
+        >
+          {confirmLabel ?? (danger ? "Delete" : "Confirm")}
         </Button>
-      </Group>
+      </div>
     </Modal>
   );
 };

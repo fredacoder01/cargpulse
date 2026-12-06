@@ -2,179 +2,176 @@
 
 import React from "react";
 import Link from "next/link";
-import { Button } from "@mantine/core";
-import { MdOutlineEmail, MdOutlinePhone, MdLocationOn, MdOutlineArrowForward } from "react-icons/md";
+import { ArrowRight, Facebook, Linkedin, Mail, MapPin, Phone, Twitter } from "lucide-react";
 import Logo from "../common/Logo";
-import SlideFadeContainer from '../features/SlideFadeContainer';
+import { Container, GridBackdrop, buttonClass } from "../site/ui";
+import { SERVICE_CATALOG } from "@/lib/services-catalog";
+import {
+    SITE_ADDRESS_LINE_1,
+    SITE_ADDRESS_LINE_2,
+    SITE_EMAIL,
+    SITE_HOURS_LINE,
+    SITE_NAME,
+    SITE_PHONE_DISPLAY,
+    SITE_PHONE_HREF,
+} from "@/lib/site-content";
+
+const columns = [
+    {
+        title: "Services",
+        links: [
+            ...SERVICE_CATALOG.slice(0, 6).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
+            { name: "All services", href: "/services" },
+        ],
+    },
+    {
+        title: "Company",
+        links: [
+            { name: "About us", href: "/#about" },
+            { name: "How it works", href: "/#process" },
+            { name: "Projects", href: "/projects" },
+            { name: "Our team", href: "/#team" },
+            { name: "Customer stories", href: "/#testimonials" },
+        ],
+    },
+    {
+        title: "Support",
+        links: [
+            { name: "Track a shipment", href: "/tracking" },
+            { name: "Request a quote", href: "/contact" },
+            { name: "Free consultation", href: "/services/consultation" },
+            { name: "FAQ", href: "/#faq" },
+            { name: "Contact", href: "/contact" },
+        ],
+    },
+];
+
+const socials = [
+    { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
+    { label: "Twitter", href: "https://twitter.com", icon: Twitter },
+    { label: "Facebook", href: "https://facebook.com", icon: Facebook },
+];
 
 const Footer: React.FC = () => {
-    const currentYear = new Date().getFullYear();
-
-    const quickLinks = [
-        { name: "Home", href: "/" },
-        { name: "About Us", href: "#about" },
-        { name: "Services", href: "#services" },
-        { name: "Portfolio", href: "#portfolio" },
-        { name: "Team", href: "#team" },
-        { name: "Testimonials", href: "#testimonials" },
-        { name: "FAQ", href: "#faq" },
-        { name: "Contact", href: "#contact" }
-    ];
-
-    const services = [
-        { name: "Same-Day Delivery", href: "/services/same-day" },
-        { name: "Next-Day Delivery", href: "/services/next-day" },
-        { name: "International Shipping", href: "/services/international" },
-        { name: "Express Delivery", href: "/services/express" },
-        { name: "Door-to-Door Delivery", href: "/services/door-to-door" },
-        { name: "Last-Mile Delivery", href: "/services/last-mile" },
-        { name: "E-commerce Fulfillment", href: "/services/ecommerce" },
-        { name: "Reverse Logistics", href: "/services/returns" },
-        { name: "Cold Chain", href: "/services/cold-chain" },
-        { name: "Heavy Lift Cargo", href: "/services/heavy-lift" },
-        { name: "Freight Forwarding", href: "/services/freight-forwarding" },
-        { name: "Customs Brokerage", href: "/services/customs" },
-        { name: "Packaging & Crating", href: "/services/packaging" },
-        { name: "Cargo Insurance", href: "/services/insurance" },
-        { name: "Consultation", href: "/services/consultation" },
-    ];
+    const year = new Date().getFullYear();
 
     return (
-        <footer className="relative bg-gray-900 overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-10">
-                <div className="absolute inset-0 bg-[radial-gradient(var(--bg-general)_1px,transparent_1px)] [background-size:20px_20px]"></div>
+        <footer className="bg-charcoal-950 text-white">
+            {/* Closing call to action */}
+            <div className="relative overflow-hidden border-b border-white/10">
+                <GridBackdrop onDark />
+                <Container className="relative flex flex-col gap-10 py-20 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="max-w-2xl">
+                        <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+                            Ready to move your next shipment?
+                        </h2>
+                        <p className="mt-5 text-lg leading-relaxed text-white/60">
+                            Tell us the origin, destination and cargo. We&apos;ll come back within one business day with
+                            a routed option and a clear transit window.
+                        </p>
+                    </div>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <Link href="/contact" className={buttonClass("primary", "lg")}>
+                            Get a quote
+                            <ArrowRight className="h-4 w-4" aria-hidden />
+                        </Link>
+                        <Link href="/tracking" className={buttonClass("onDarkGhost", "lg")}>
+                            Track a shipment
+                        </Link>
+                    </div>
+                </Container>
             </div>
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Main Footer Content */}
-                <div className="py-16 lg:py-20">
-                    <div className="grid lg:grid-cols-4 gap-8 lg:gap-12">
-                        {/* Company Info */}
-                        <div className="lg:col-span-1">
-                            <SlideFadeContainer direction="left" delay={0.1}>
-                                <div className="mb-6">
-                                    <Logo size="large" />
-                                </div>
-                                <p className="text-gray-300 leading-relaxed mb-6 text-sm">
-                                    Cargo Pulse is a digital and trusted transport logistic company. With our commitment to excellence and dedication to customer satisfaction, we streamline supply chain and drive your business forward.
-                                </p>
-                                <Button
-                                    rightSection={<MdOutlineArrowForward size={16} />}
-                                    color='#FF5A00'
-                                    size="sm"
-                                    className="font-semibold hover:shadow-lg transition-all duration-300"
-                                >
-                                    Get Started
-                                </Button>
-                            </SlideFadeContainer>
-                        </div>
-
-                        {/* Quick Links */}
-                        <div className="lg:col-span-1">
-                            <SlideFadeContainer direction="bottom" delay={0.2}>
-                                <h3 className="text-white font-bold text-lg mb-6">Quick Links</h3>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {quickLinks.map((link, index) => (
-                                        <Link
-                                            key={index}
-                                            href={link.href}
-                                            className="text-gray-300 hover:text-[var(--bg-general)] text-sm transition-colors duration-300 py-2 hover:translate-x-2 transform transition-transform"
-                                        >
-                                            {link.name}
-                                        </Link>
-                                    ))}
-                                </div>
-                            </SlideFadeContainer>
-                        </div>
-
-                        {/* Services */}
-                        <div className="lg:col-span-1">
-                            <SlideFadeContainer direction="bottom" delay={0.3}>
-                                <h3 className="text-white font-bold text-lg mb-6">Our Services</h3>
-                                <div className="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">
-                                    {services.map((service, index) => (
-                                        <Link
-                                            key={index}
-                                            href={service.href}
-                                            className="text-gray-300 text-sm flex items-center gap-2 py-1 group hover:text-[var(--bg-general)] transition-colors duration-300"
-                                        >
-                                            <div className="w-1.5 h-1.5 bg-[var(--bg-general)] rounded-full group-hover:scale-125 transition-transform duration-300"></div>
-                                            {service.name}
-                                        </Link>
-                                    ))}
-                                </div>
-                            </SlideFadeContainer>
-                        </div>
-
-                        {/* Contact Info */}
-                        <div className="lg:col-span-1">
-                            <SlideFadeContainer direction="right" delay={0.4}>
-                                <h3 className="text-white font-bold text-lg mb-6">Contact Info</h3>
-                                <div className="space-y-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-[var(--bg-general-lighter)] text-[var(--bg-general)] rounded-lg flex items-center justify-center">
-                                            <MdLocationOn size={18} />
-                                        </div>
-                                        <div>
-                                            <p className="text-white text-sm font-medium">Location</p>
-                                            <p className="text-gray-300 text-sm">Global Headquarters</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-[var(--bg-general-lighter)] text-[var(--bg-general)] rounded-lg flex items-center justify-center">
-                                            <MdOutlinePhone size={18} />
-                                        </div>
-                                        <div>
-                                            <p className="text-white text-sm font-medium">Phone</p>
-                                            <a href="tel:+107550321425" className="text-gray-300 text-sm hover:text-[var(--bg-general)] transition-colors duration-300">
-                                                +1 075 5032 1425
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-[var(--bg-general-lighter)] text-[var(--bg-general)] rounded-lg flex items-center justify-center">
-                                            <MdOutlineEmail size={18} />
-                                        </div>
-                                        <div>
-                                            <p className="text-white text-sm font-medium">Email</p>
-                                            <a href="mailto:support@cargopulselogistics.com" className="text-gray-300 text-sm hover:text-[var(--bg-general)] transition-colors duration-300">
-                                                support@cargopulselogistics.com
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </SlideFadeContainer>
-                        </div>
+            <Container className="py-16 sm:py-20">
+                <div className="grid gap-12 lg:grid-cols-12">
+                    <div className="lg:col-span-4">
+                        <Link href="/" aria-label={`${SITE_NAME} home`} className="inline-block">
+                            <Logo tone="onDark" asLink={false} className="h-14" />
+                        </Link>
+                        <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-white/55">
+                            International freight forwarding by sea, air, road and rail, with customs support and
+                            tracking you can share with your team.
+                        </p>
+                        <ul className="mt-8 space-y-3 text-[15px] text-white/70">
+                            <li>
+                                <a href={`mailto:${SITE_EMAIL}`} className="inline-flex items-center gap-3 hover:text-white">
+                                    <Mail className="h-4 w-4 text-ember-400" aria-hidden />
+                                    {SITE_EMAIL}
+                                </a>
+                            </li>
+                            <li>
+                                <a href={SITE_PHONE_HREF} className="inline-flex items-center gap-3 hover:text-white">
+                                    <Phone className="h-4 w-4 text-ember-400" aria-hidden />
+                                    {SITE_PHONE_DISPLAY}
+                                </a>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <MapPin className="mt-1 h-4 w-4 shrink-0 text-ember-400" aria-hidden />
+                                <span>
+                                    {SITE_ADDRESS_LINE_1}
+                                    <br />
+                                    {SITE_ADDRESS_LINE_2}
+                                </span>
+                            </li>
+                        </ul>
                     </div>
-                </div>
 
-                {/* Bottom Bar */}
-                <div className="border-t border-gray-700 py-6">
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-                        <SlideFadeContainer direction="left" delay={0.5}>
-                            <p className="text-gray-400 text-sm">
-                                © {currentYear} Cargo Pulse. All rights reserved.
-                            </p>
-                        </SlideFadeContainer>
-
-                        <SlideFadeContainer direction="right" delay={0.5}>
-                            <div className="flex gap-6 text-gray-400 text-sm">
-                                <Link href="/privacy" className="hover:text-[var(--bg-general)] transition-colors duration-300">
-                                    Privacy Policy
-                                </Link>
-                                <Link href="/terms" className="hover:text-[var(--bg-general)] transition-colors duration-300">
-                                    Terms of Service
-                                </Link>
-                                <Link href="/cookies" className="hover:text-[var(--bg-general)] transition-colors duration-300">
-                                    Cookie Policy
-                                </Link>
+                    <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8">
+                        {columns.map((col) => (
+                            <div key={col.title}>
+                                <h3 className="text-sm font-medium text-white">{col.title}</h3>
+                                <ul className="mt-5 space-y-3">
+                                    {col.links.map((link) => (
+                                        <li key={link.name}>
+                                            <Link
+                                                href={link.href}
+                                                className="text-[15px] text-white/55 transition-colors hover:text-white"
+                                            >
+                                                {link.name}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-                        </SlideFadeContainer>
+                        ))}
                     </div>
                 </div>
+
+                <p className="mt-16 text-sm text-white/40">{SITE_HOURS_LINE}</p>
+            </Container>
+
+            <div className="border-t border-white/10">
+                <Container className="flex flex-col gap-6 py-8 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+                    <p>
+                        © {year} {SITE_NAME}. All rights reserved.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <Link href="/privacy" className="hover:text-white">
+                            Privacy
+                        </Link>
+                        <Link href="/terms" className="hover:text-white">
+                            Terms
+                        </Link>
+                        <Link href="/cookies" className="hover:text-white">
+                            Cookies
+                        </Link>
+                        <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
+                        <div className="flex items-center gap-1">
+                            {socials.map(({ label, href, icon: Icon }) => (
+                                <a
+                                    key={label}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={label}
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+                                >
+                                    <Icon className="h-4 w-4" />
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </Container>
             </div>
         </footer>
     );

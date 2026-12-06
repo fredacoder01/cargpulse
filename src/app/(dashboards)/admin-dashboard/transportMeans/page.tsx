@@ -46,6 +46,8 @@ import { Card } from "@/components/ui/card/Card";
 import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { humanize } from "@/lib/utils/humanize";
+import { MoreHorizontal } from "lucide-react";
 
 /* =========================================================================================
    Helpers: robust number & currency formatters
@@ -422,7 +424,7 @@ const TransportMeansPage: React.FC = () => {
     }, [totalPages]);
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header (matches Parcels/AdminOverview pattern) */}
@@ -545,7 +547,7 @@ const TransportMeansPage: React.FC = () => {
 
                                         <TableCell>
                                             <Badge variant="light" size="sm">
-                                                {tm.type}
+                                                {humanize(tm.type)}
                                             </Badge>
                                         </TableCell>
 
@@ -588,9 +590,7 @@ const TransportMeansPage: React.FC = () => {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -600,12 +600,12 @@ const TransportMeansPage: React.FC = () => {
                     </div>
 
                     {totalPages > 1 ? (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)] px-3 pb-3">
+                        <div className="flex justify-end px-3 pb-3 pt-4">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     ) : null}
@@ -748,7 +748,7 @@ const TransportMeansPage: React.FC = () => {
                                         label="Active Status"
                                         checked={!!field.value}
                                         onChange={(checked) => field.onChange(checked)}
-                                        color="#FF5A00"
+                                        color="brandOrange"
                                     />
                                 </div>
                             )}
@@ -786,11 +786,11 @@ const TransportMeansPage: React.FC = () => {
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedTM ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -812,7 +812,7 @@ const TransportMeansPage: React.FC = () => {
                                     Transport Means Details
                                 </h2>
                                 <p className="text-sm custom-black-white-theme-switch-text">
-                                    {detailsTM.name} • {detailsTM.type}
+                                    {detailsTM.name} • {humanize(detailsTM.type)}
                                 </p>
                             </div>
                             <Badge color={detailsTM.active ? "green" : "red"} variant="light">
@@ -830,7 +830,7 @@ const TransportMeansPage: React.FC = () => {
                                 </div>
                                 <div>
                                     <p className="text-sm custom-black-white-theme-switch-text mb-1">Type</p>
-                                    <Badge variant="light">{detailsTM.type}</Badge>
+                                    <Badge variant="light">{humanize(detailsTM.type)}</Badge>
                                 </div>
                                 <div>
                                     <p className="text-sm custom-black-white-theme-switch-text mb-1">Estimated Time</p>
@@ -840,7 +840,7 @@ const TransportMeansPage: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div className="border-t border-[var(--bg-general-light)] mt-4 pt-4">
+                            <div className="border-t border-[var(--border-subtle)] mt-4 pt-4">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div>
                                         <p className="text-sm custom-black-white-theme-switch-text mb-1">Capacity</p>
@@ -867,7 +867,7 @@ const TransportMeansPage: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div className="border-t border-[var(--bg-general-light)] mt-4 pt-4">
+                            <div className="border-t border-[var(--border-subtle)] mt-4 pt-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <p className="text-sm custom-black-white-theme-switch-text mb-1">Availability</p>
@@ -885,7 +885,7 @@ const TransportMeansPage: React.FC = () => {
                             </div>
 
                             {detailsTM.description ? (
-                                <div className="border-t border-[var(--bg-general-light)] mt-4 pt-4">
+                                <div className="border-t border-[var(--border-subtle)] mt-4 pt-4">
                                     <p className="text-sm custom-black-white-theme-switch-text mb-1">Description</p>
                                     <p className="custom-black-white-theme-switch-text">{detailsTM.description}</p>
                                 </div>

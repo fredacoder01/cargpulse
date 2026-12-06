@@ -34,9 +34,9 @@ const colorClasses: Record<BadgeColor, { filled: string; light: string; outline:
         outline: "border border-red-500 text-red-500",
     },
     purple: {
-        filled: "bg-purple-500 text-white",
-        light: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
-        outline: "border border-purple-500 text-purple-500",
+        filled: "bg-[var(--brand-primary)] text-white",
+        light: "bg-[var(--brand-primary-lighter)] text-[var(--brand-primary)] dark:bg-[var(--brand-primary-light)] dark:text-purple-100",
+        outline: "border border-[var(--brand-primary)] text-[var(--brand-primary)]",
     },
     gray: {
         filled: "bg-gray-500 text-white",
@@ -44,9 +44,9 @@ const colorClasses: Record<BadgeColor, { filled: string; light: string; outline:
         outline: "border border-gray-500 text-gray-500",
     },
     orange: {
-        filled: "bg-orange-500 text-white",
-        light: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-        outline: "border border-orange-500 text-orange-500",
+        filled: "bg-[var(--brand-secondary)] text-white",
+        light: "bg-[var(--brand-secondary-lighter)] text-[var(--brand-secondary)] dark:bg-[var(--brand-secondary-light)] dark:text-orange-100",
+        outline: "border border-[var(--brand-secondary)] text-[var(--brand-secondary)]",
     },
     violet: {
         filled: "bg-violet-500 text-white",
@@ -86,9 +86,9 @@ const colorClasses: Record<BadgeColor, { filled: string; light: string; outline:
 };
 
 const sizeClasses = {
-    sm: "px-2 py-0.5 text-xs",
-    md: "px-2.5 py-1 text-sm",
-    lg: "px-3 py-1.5 text-base",
+    sm: "px-2 py-0.5 text-[11px]",
+    md: "px-2.5 py-0.5 text-xs",
+    lg: "px-3 py-1 text-[13px]",
 };
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -103,7 +103,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
     return (
         <span
-            className={`inline-flex items-center font-medium rounded-md ${colorClass} ${sizeClass} ${className}`}
+            className={`inline-flex items-center font-medium rounded-full ${colorClass} ${sizeClass} ${className}`}
         >
             {children}
         </span>

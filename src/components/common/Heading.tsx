@@ -1,4 +1,5 @@
 import React, { FC } from 'react'
+import { DEFAULT_OG_IMAGE_PATH } from '@/lib/site-content'
 
 interface HeadProps {
     title: string;
@@ -17,14 +18,14 @@ const Heading: FC<HeadProps> = ({ title, description, keywords }) => {
             {/* Open Graph meta tags for social media sharing */}
             <meta property="og:title" content={title} />
             <meta property="og:description" content={description} />
-            <meta property="og:image" content='/images/bitbandy.png' />
+            <meta property="og:image" content={DEFAULT_OG_IMAGE_PATH} />
             <meta property="og:type" content="website" />
 
             {/* Twitter Card meta tags */}
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content={title} />
             <meta name="twitter:description" content={description} />
-            <meta name="twitter:image" content='/images/bitbandy.png' />
+            <meta name="twitter:image" content={DEFAULT_OG_IMAGE_PATH} />
         </>
     );
 };

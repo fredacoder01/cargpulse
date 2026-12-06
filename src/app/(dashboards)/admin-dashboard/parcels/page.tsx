@@ -32,6 +32,8 @@ import {
     Anchor,
     CopyButton,
     Progress,
+    Slider,
+    Loader,
 } from "@mantine/core";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
@@ -40,7 +42,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IParcel } from "@/lib/models/parcel.model";
 import ConfirmationModal from "@/components/features/ConfirmationModal";
 import CustomLoader from "@/components/features/CustomLoader";
-import Logo from "@/components/common/Logo";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import {
     LuEye,
@@ -63,10 +64,20 @@ import {
     LuTruck,
     LuCalendarClock,
     LuCheck,
+    LuEllipsis,
+    LuPackagePlus,
+    LuPackage,
+    LuRoute,
+    LuUpload,
+    LuActivity,
 } from "react-icons/lu";
 import { RiMapPinTimeLine } from "react-icons/ri";
 import { FaEllipsisV } from "react-icons/fa";
 import { uploadToCloudinary } from "@/utils/upload-to-cloudinary";
+import { humanize } from "@/lib/utils/humanize";
+import { AdminModal, FormSection, ModalCancel } from "@/components/admin/AdminModal";
+import { SHIPMENT_STATUS_META, StatusPill } from "@/components/admin/StatusPill";
+import { Table as DataTable, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table/Table";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -92,12 +103,13 @@ const STATUS_COLOR: Partial<Record<StatusKey, string>> = {
     CANCELLED: "red",
 };
 
+// Mirrors the six-step stepper on the public tracking page (PENDING → DELIVERED).
 const STATUS_STEP: Record<string, number> = {
-    PENDING: 15,
-    DISPATCHED: 30,
-    IN_TRANSIT: 60,
-    ARRIVED: 75,
-    CUSTOMS: 85,
+    PENDING: 0,
+    DISPATCHED: 20,
+    IN_TRANSIT: 40,
+    ARRIVED: 60,
+    CUSTOMS: 80,
     DELIVERED: 100,
     CANCELLED: 0,
 };
@@ -166,6 +178,7 @@ type CreateParcelFormData = z.infer<typeof CreateParcelSchema>;
 const PartialContactZ = ContactZ.partial();
 
 const UpdateParcelSchema = z.object({
+    trackingId: z.string().trim().min(3, "Tracking ID must be at least 3 characters").optional(),
     sender: PartialContactZ.optional(),
     receiver: PartialContactZ.optional(),
     description: z.string().optional(),
@@ -188,6 +201,7 @@ const UpdateParcelSchema = z.object({
             "CANCELLED",
         ])
         .optional(),
+    progress: z.number().int().min(0).max(100).nullable().optional(),
 });
 type UpdateParcelFormData = z.infer<typeof UpdateParcelSchema>;
 
@@ -306,15 +320,15 @@ function EmptyState({
     cta?: React.ReactNode;
 }) {
     return (
-        <Center className="py-12">
+        <Center className="py-14">
             <div className="text-center max-w-md">
-                <div className="mx-auto mb-4 h-14 w-14 rounded-2xl flex items-center justify-center bg-[var(--bg-general-light)]/60">
+                <div className="mx-auto mb-4 h-14 w-14 rounded-2xl flex items-center justify-center bg-[var(--surface-muted)] text-[var(--text-faint)]">
                     {icon}
                 </div>
-                <h3 className="text-base font-semibold mb-1 custom-black-white-theme-switch-text">
+                <h3 className="text-base font-semibold mb-1 text-[var(--text-strong)]">
                     {title}
                 </h3>
-                {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
+                {subtitle && <p className="text-[13px] text-[var(--text-muted)]">{subtitle}</p>}
                 {cta && <div className="mt-3">{cta}</div>}
             </div>
         </Center>
@@ -457,6 +471,7 @@ export default function ParcelsPage() {
 
     // search + pagination
     const [query, setQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState<string>("ALL");
     const [page, setPage] = useState(1);
     const pageSize = 12;
 
@@ -530,7 +545,7 @@ export default function ParcelsPage() {
         try {
             const res = await api.get("/transportMeans");
             const list: any[] = res.data.transportMeans || [];
-            setTmOptions(list.map((t) => ({ value: t._id, label: `${t.name} — ${t.type}` })));
+            setTmOptions(list.map((t) => ({ value: t._id, label: `${t.name} — ${humanize(t.type)}` })));
         } catch (e: any) {
             logErr("fetchTM", e);
         } finally {
@@ -578,15 +593,16 @@ export default function ParcelsPage() {
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
-        if (!q) return parcels;
-        return parcels.filter((p) => {
+        const byStatus = statusFilter === "ALL" ? parcels : parcels.filter((p) => p.currentStatus === statusFilter);
+        if (!q) return byStatus;
+        return byStatus.filter((p) => {
             const tid = (p.trackingId ?? "").toLowerCase();
             const s = (p.sender?.name ?? "").toLowerCase();
             const r = (p.receiver?.name ?? "").toLowerCase();
             const st = (p.currentStatus ?? "").toLowerCase();
             return tid.includes(q) || s.includes(q) || r.includes(q) || st.includes(q);
         });
-    }, [parcels, query]);
+    }, [parcels, query, statusFilter]);
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const slice = useMemo(
@@ -691,6 +707,7 @@ export default function ParcelsPage() {
         control: cEdit,
         handleSubmit: hEdit,
         formState: { errors: eEdit },
+        watch: wEdit,
         reset: rEdit,
     } = useForm<UpdateParcelFormData>({
         resolver: zodResolver(UpdateParcelSchema),
@@ -708,6 +725,7 @@ export default function ParcelsPage() {
         const toLocal = (d?: string | Date) => (d ? new Date(d).toISOString().slice(0, 16) : undefined);
 
         rEdit({
+            trackingId: p.trackingId,
             description: p.description,
             weight: p.weight as any,
             dimensions: p.dimensions,
@@ -719,6 +737,7 @@ export default function ParcelsPage() {
             fromLocation: p.fromLocation,
             toLocation: p.toLocation,
             currentStatus: p.currentStatus as any,
+            progress: typeof p.progress === "number" ? p.progress : null,
             sender: {
                 name: p.sender?.name || "",
                 email: p.sender?.email || "",
@@ -1047,7 +1066,7 @@ export default function ParcelsPage() {
     /* -------------------------------------------------------------------------- */
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader
                 loading={
                     loading ||
@@ -1079,95 +1098,161 @@ export default function ParcelsPage() {
                 }}
             />
 
+            {/* Status filter */}
+            {parcels.length > 0 && (
+                <div className="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[var(--border-subtle)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Filter by status">
+                    {[{ key: "ALL", label: "All" }, ...SHIPMENT_STATUS_META].map((s) => {
+                        const count = s.key === "ALL" ? parcels.length : parcels.filter((p) => p.currentStatus === s.key).length;
+                        if (s.key !== "ALL" && count === 0) return null;
+                        const active = statusFilter === s.key;
+                        return (
+                            <button
+                                key={s.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                onClick={() => {
+                                    setStatusFilter(s.key);
+                                    setPage(1);
+                                }}
+                                className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13px] transition-colors ${
+                                    active
+                                        ? "border-[var(--brand-navy)] font-medium text-[var(--text-strong)]"
+                                        : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-strong)]"
+                                }`}
+                            >
+                                {s.label}
+                                <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${active ? "bg-[var(--brand-navy)] text-white" : "bg-[var(--surface-muted)] text-[var(--text-muted)]"}`}>
+                                    {count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
             {!loading && filtered.length === 0 ? (
                 <EmptyState
-                    icon={<LuPackageSearch className="h-7 w-7 opacity-70" />}
-                    title="No parcels found"
-                    subtitle="Add your first parcel to start tracking shipments and timelines."
+                    icon={<LuPackageSearch className="h-6 w-6" />}
+                    title={parcels.length ? "No parcels match" : "No parcels yet"}
+                    subtitle={
+                        parcels.length
+                            ? "Try a different search or status filter."
+                            : "Create your first parcel to start tracking shipments and timelines."
+                    }
                     cta={
-                        <Button
-                            color="#FF5A00"
-                            leftSection={<LuPlus />}
-                            onClick={() => setCreateOpen(true)}
-                        >
-                            Create Parcel
-                        </Button>
+                        parcels.length ? undefined : (
+                            <Button color="brandOrange" leftSection={<LuPlus />} onClick={() => setCreateOpen(true)}>
+                                Create parcel
+                            </Button>
+                        )
                     }
                 />
             ) : (
                 <>
-                    <Table.ScrollContainer minWidth={900} className="custom_table_scroll">
-                        <Table
-                            highlightOnHover
-                            withRowBorders
-                            className="custom_table"
-                            data={{
-                                head: ["Tracking ID", "Sender → Receiver", "Status", "Actions"],
-                                body: slice.map((p) => [
-                                    p.description ? (
-                                        <Tooltip key="tid" label={p.description} withArrow>
-                                            <Text fw={600} style={{ textDecoration: "underline" }}>
-                                                {p.trackingId}
-                                            </Text>
-                                        </Tooltip>
-                                    ) : (
-                                        <Text key="tid-plain" fw={600}>
-                                            {p.trackingId}
-                                        </Text>
-                                    ),
-                                    `${p.sender?.name ?? "—"} → ${p.receiver?.name ?? "—"}`,
-                                    <Badge
-                                        key="status"
-                                        variant="light"
-                                        color={STATUS_COLOR[p.currentStatus as StatusKey] ?? "gray"}
-                                    >
-                                        {p.currentStatus ?? "—"}
-                                    </Badge>,
-                                    <Menu
-                                        key={`${p._id}-menu`}
-                                        shadow="md"
-                                        width={240}
-                                        position="bottom-end"
-                                        withinPortal
-                                    >
-                                        <Menu.Target>
-                                            <Button variant="subtle" size="xs">
-                                                <FaEllipsisV />
-                                            </Button>
-                                        </Menu.Target>
-                                        <Menu.Dropdown>
-                                            <Menu.Item leftSection={<LuEye />} onClick={() => setDetailsParcel(p)}>
-                                                View details
-                                            </Menu.Item>
-                                            <Menu.Item leftSection={<LuExternalLink />} onClick={() => openEdit(p)}>
-                                                Edit parcel
-                                            </Menu.Item>
-                                            <Menu.Item leftSection={<LuImage />} onClick={() => setImagesOpen(p)}>
-                                                Manage images
-                                            </Menu.Item>
-                                            <Menu.Item leftSection={<RiMapPinTimeLine />} onClick={() => setTimelineOpen(p)}>
-                                                Manage timeline
-                                            </Menu.Item>
-                                            <Menu.Item leftSection={<LuMap />} onClick={() => setRoutesOpen(p)}>
-                                                Manage live routes
-                                            </Menu.Item>
-                                            <Menu.Divider />
-                                            <Menu.Item
-                                                onClick={() => askDeleteParcel(String(p._id))}
-                                                style={{ color: "var(--mantine-color-red-6)" }}
-                                                leftSection={<LuTrash2 />}
+                    <DataTable minWidth={960}>
+                        <TableHead>
+                            <tr>
+                                <TableHeader>Tracking ID</TableHeader>
+                                <TableHeader>Route</TableHeader>
+                                <TableHeader>Sender → Receiver</TableHeader>
+                                <TableHeader>Status</TableHeader>
+                                <TableHeader>ETA</TableHeader>
+                                <TableHeader align="right">
+                                    <span className="sr-only">Actions</span>
+                                </TableHeader>
+                            </tr>
+                        </TableHead>
+                        <TableBody>
+                            {slice.map((p) => {
+                                const eta = p.estimatedDeliveryDate ? new Date(p.estimatedDeliveryDate) : null;
+                                const overdue =
+                                    !!eta && eta.getTime() < Date.now() && !["DELIVERED", "CANCELLED"].includes(String(p.currentStatus));
+                                return (
+                                    <TableRow key={String(p._id)} onClick={() => setDetailsParcel(p)}>
+                                        <TableCell>
+                                            <span className="font-mono text-[12px] font-medium">{p.trackingId}</span>
+                                            {p.description && (
+                                                <span className="mt-0.5 block max-w-[220px] truncate text-xs text-[var(--text-faint)]" title={p.description}>
+                                                    {p.description}
+                                                </span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            <span className="block max-w-[200px] truncate">{p.fromLocation || "—"}</span>
+                                            <span className="block max-w-[200px] truncate text-xs text-[var(--text-faint)]">to {p.toLocation || "—"}</span>
+                                        </TableCell>
+                                        <TableCell>
+                                            <span className="block max-w-[200px] truncate">{p.sender?.name ?? "—"}</span>
+                                            <span className="block max-w-[200px] truncate text-xs text-[var(--text-faint)]">{p.receiver?.name ?? "—"}</span>
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusPill status={p.currentStatus as string} />
+                                        </TableCell>
+                                        <TableCell className="whitespace-nowrap">
+                                            {eta ? (
+                                                <span className={overdue ? "font-medium text-[var(--accent-red)]" : "text-[var(--text-muted)]"}>
+                                                    {eta.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                                                </span>
+                                            ) : (
+                                                <span className="text-[var(--text-faint)]">—</span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <div
+                                                className="flex items-center justify-end gap-1"
+                                                onClick={(e) => e.stopPropagation()}
+                                                onKeyDown={(e) => e.stopPropagation()}
                                             >
-                                                Delete
-                                            </Menu.Item>
-                                        </Menu.Dropdown>
-                                    </Menu>,
-                                ]),
-                            }}
-                        />
-                    </Table.ScrollContainer>
+                                                <Tooltip label="Edit parcel" withArrow>
+                                                    <button type="button" aria-label={`Edit ${p.trackingId}`} className="admin-icon-btn" onClick={() => openEdit(p)}>
+                                                        <LuPencil className="h-4 w-4" />
+                                                    </button>
+                                                </Tooltip>
+                                                <Menu shadow="md" width={220} position="bottom-end" withinPortal>
+                                                    <Menu.Target>
+                                                        <button type="button" aria-label={`More actions for ${p.trackingId}`} className="admin-icon-btn">
+                                                            <LuEllipsis className="h-4 w-4" />
+                                                        </button>
+                                                    </Menu.Target>
+                                                    <Menu.Dropdown>
+                                                        <Menu.Item leftSection={<LuEye />} onClick={() => setDetailsParcel(p)}>
+                                                            View details
+                                                        </Menu.Item>
+                                                        <Menu.Item leftSection={<LuCopy />} onClick={() => copy(p.trackingId)}>
+                                                            Copy tracking ID
+                                                        </Menu.Item>
+                                                        <Menu.Divider />
+                                                        <Menu.Item leftSection={<LuImage />} onClick={() => setImagesOpen(p)}>
+                                                            Manage images
+                                                        </Menu.Item>
+                                                        <Menu.Item leftSection={<RiMapPinTimeLine />} onClick={() => setTimelineOpen(p)}>
+                                                            Manage timeline
+                                                        </Menu.Item>
+                                                        <Menu.Item leftSection={<LuMap />} onClick={() => setRoutesOpen(p)}>
+                                                            Manage live routes
+                                                        </Menu.Item>
+                                                        <Menu.Divider />
+                                                        <Menu.Item color="red" leftSection={<LuTrash2 />} onClick={() => askDeleteParcel(String(p._id))}>
+                                                            Delete parcel
+                                                        </Menu.Item>
+                                                    </Menu.Dropdown>
+                                                </Menu>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })}
+                        </TableBody>
+                    </DataTable>
 
-                    <div className="flex mt-4 pt-2 border-t border-[var(--bg-general-light)]">
-                        <Pagination total={totalPages} value={page} onChange={setPage} color="#FF5A00" />
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[13px] text-[var(--text-muted)]">
+                            Showing <span className="font-medium text-[var(--text-strong)]">{(page - 1) * pageSize + 1}</span>–
+                            <span className="font-medium text-[var(--text-strong)]">{Math.min(page * pageSize, filtered.length)}</span> of{" "}
+                            <span className="font-medium text-[var(--text-strong)]">{filtered.length}</span>
+                        </p>
+                        {totalPages > 1 && <Pagination total={totalPages} value={page} onChange={setPage} color="brandOrange" radius="md" />}
                     </div>
                 </>
             )}
@@ -1189,46 +1274,71 @@ export default function ParcelsPage() {
             />
 
             {/* =========================== Create Parcel ============================ */}
-            <Modal
+            <AdminModal
                 opened={createOpen}
                 onClose={() => {
                     if (isLoading("create-parcel") || isLoading("upload-create-images")) return;
                     setCreateOpen(false);
                     rCreate();
                 }}
-                centered
-                size="xl"
-                title={<Logo size="large" />}
-                withinPortal
-                zIndex={3000}
+                size={880}
+                icon={<LuPackagePlus />}
+                title="New parcel"
+                description="A tracking ID is generated automatically when you create the parcel."
+                onSubmit={hCreate((d) => onCreate(d))}
+                footer={
+                    <>
+                        <ModalCancel
+                            onClick={() => {
+                                if (isLoading("create-parcel") || isLoading("upload-create-images")) return;
+                                setCreateOpen(false);
+                                rCreate();
+                            }}
+                            disabled={isLoading("create-parcel") || isLoading("upload-create-images")}
+                        />
+                        <Button type="submit" color="brandOrange" loading={isLoading("create-parcel")} disabled={isLoading("upload-create-images")}>
+                            Create parcel
+                        </Button>
+                    </>
+                }
             >
-                <form onSubmit={hCreate((d) => onCreate(d))}>
-                    <Group justify="space-between" mb="sm">
-                        <Text fw={700} size="lg">
-                            Create Parcel
-                        </Text>
-                        <Badge variant="light" color="gray">
-                            New shipment
-                        </Badge>
-                    </Group>
-
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-                        <div>
-                            <Text fw={600} mb={6}>
-                                Sender
-                            </Text>
-                            {(
-                                [
-                                    ["sender.name", "Full name*", "e.g. John Adewale"],
-                                    ["sender.email", "Email*", "name@example.com"],
-                                    ["sender.phone", "Phone*", "+234 801 234 5678"],
-                                    ["sender.address", "Address*", "Street & number"],
-                                    ["sender.city", "City*", "Lagos"],
-                                    ["sender.state", "State*", "Lagos"],
-                                    ["sender.postalCode", "Postal Code*", "100001"],
-                                    ["sender.country", "Country*", "Nigeria"],
-                                ] as const
-                            ).map(([name, label, ph]) => (
+                {(
+                    [
+                        {
+                            key: "sender",
+                            title: "Sender",
+                            description: "Who is shipping the goods.",
+                            fields: [
+                                ["sender.name", "Full name", "e.g. John Adewale"],
+                                ["sender.email", "Email", "name@example.com"],
+                                ["sender.phone", "Phone", "+234 801 234 5678"],
+                                ["sender.address", "Address", "Street & number"],
+                                ["sender.city", "City", "Lagos"],
+                                ["sender.state", "State", "Lagos"],
+                                ["sender.postalCode", "Postal code", "100001"],
+                                ["sender.country", "Country", "Nigeria"],
+                            ],
+                        },
+                        {
+                            key: "receiver",
+                            title: "Receiver",
+                            description: "Who the shipment is delivered to.",
+                            fields: [
+                                ["receiver.name", "Full name", "e.g. Mary Uche"],
+                                ["receiver.email", "Email", "name@example.com"],
+                                ["receiver.phone", "Phone", "+44 20 7946 0958"],
+                                ["receiver.address", "Address", "Street & number"],
+                                ["receiver.city", "City", "London"],
+                                ["receiver.state", "State / region", "Greater London"],
+                                ["receiver.postalCode", "Postal code", "SW1A 1AA"],
+                                ["receiver.country", "Country", "United Kingdom"],
+                            ],
+                        },
+                    ] as const
+                ).map((party) => (
+                    <FormSection key={party.key} title={party.title} description={party.description} icon={<LuUser />}>
+                        <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+                            {party.fields.map(([name, label, ph]) => (
                                 <Controller
                                     key={name}
                                     name={name as any}
@@ -1239,66 +1349,32 @@ export default function ParcelsPage() {
                                             placeholder={ph}
                                             value={field.value}
                                             onChange={field.onChange}
-                                            error={(eCreate as any)?.sender?.[name.split(".")[1]]?.message}
-                                            mt="xs"
+                                            error={(eCreate as any)?.[party.key]?.[name.split(".")[1]]?.message}
                                             required
                                         />
                                     )}
                                 />
                             ))}
                         </div>
+                    </FormSection>
+                ))}
 
-                        <div>
-                            <Text fw={600} mb={6}>
-                                Receiver
-                            </Text>
-                            {(
-                                [
-                                    ["receiver.name", "Full name*", "e.g. Mary Uche"],
-                                    ["receiver.email", "Email*", "name@example.com"],
-                                    ["receiver.phone", "Phone*", "+44 20 7946 0958"],
-                                    ["receiver.address", "Address*", "Street & number"],
-                                    ["receiver.city", "City*", "London"],
-                                    ["receiver.state", "State/Region*", "Greater London"],
-                                    ["receiver.postalCode", "Postal Code*", "SW1A 1AA"],
-                                    ["receiver.country", "Country*", "United Kingdom"],
-                                ] as const
-                            ).map(([name, label, ph]) => (
-                                <Controller
-                                    key={name}
-                                    name={name as any}
-                                    control={cCreate}
-                                    render={({ field }) => (
-                                        <TextInput
-                                            label={label}
-                                            placeholder={ph}
-                                            value={field.value}
-                                            onChange={field.onChange}
-                                            error={(eCreate as any)?.receiver?.[name.split(".")[1]]?.message}
-                                            mt="xs"
-                                            required
-                                        />
-                                    )}
-                                />
-                            ))}
-                        </div>
-                    </SimpleGrid>
-
-                    <Divider my="md" />
-
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+                <FormSection title="Shipment" description="What's being shipped." icon={<LuPackage />}>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
                         <Controller
                             name="description"
                             control={cCreate}
                             render={({ field }) => (
                                 <Textarea
-                                    label="Description*"
+                                    label="Description"
                                     placeholder="Briefly describe the shipment contents"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.description?.message}
-                                    autosize={false}
-                                    minRows={4}
+                                    autosize
+                                    minRows={3}
+                                    required
+                                    className="sm:col-span-2"
                                 />
                             )}
                         />
@@ -1307,12 +1383,14 @@ export default function ParcelsPage() {
                             control={cCreate}
                             render={({ field }) => (
                                 <NumberInput
-                                    label="Weight (kg)*"
-                                    placeholder="e.g. 12.5"
+                                    label="Weight"
+                                    placeholder="12.5"
+                                    rightSection={<span className="pr-3 text-xs text-[var(--text-faint)]">kg</span>}
                                     value={field.value as any}
                                     onChange={(v) => field.onChange(v ?? 0)}
                                     error={eCreate.weight?.message}
                                     min={0}
+                                    required
                                 />
                             )}
                         />
@@ -1321,27 +1399,31 @@ export default function ParcelsPage() {
                             control={cCreate}
                             render={({ field }) => (
                                 <TextInput
-                                    label="Dimensions*"
-                                    placeholder="e.g. 40 × 30 × 20 cm"
+                                    label="Dimensions"
+                                    placeholder="40 × 30 × 20 cm"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.dimensions?.message}
+                                    required
                                 />
                             )}
                         />
-                    </SimpleGrid>
+                    </div>
+                </FormSection>
 
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
+                <FormSection title="Route & schedule" description="Where it goes, how, and when." icon={<LuRoute />}>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
                         <Controller
                             name="fromLocation"
                             control={cCreate}
                             render={({ field }) => (
                                 <TextInput
-                                    label="From*"
-                                    placeholder="e.g. Ikeja, Lagos"
+                                    label="From"
+                                    placeholder="Ikeja, Lagos"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.fromLocation?.message}
+                                    required
                                 />
                             )}
                         />
@@ -1350,11 +1432,12 @@ export default function ParcelsPage() {
                             control={cCreate}
                             render={({ field }) => (
                                 <TextInput
-                                    label="To*"
-                                    placeholder="e.g. Heathrow, London"
+                                    label="To"
+                                    placeholder="Heathrow, London"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.toLocation?.message}
+                                    required
                                 />
                             )}
                         />
@@ -1364,29 +1447,29 @@ export default function ParcelsPage() {
                             render={({ field }) => (
                                 <Select
                                     comboboxProps={SELECT_COMBOBOX_PROPS}
-                                    label="Transport Means*"
-                                    placeholder="Select"
+                                    label="Transport means"
+                                    placeholder={tmOptions.length ? "Select a carrier" : "No transport means yet"}
                                     data={tmOptions}
                                     value={field.value}
                                     onChange={(v) => field.onChange(v || "")}
                                     error={eCreate.transportMeans?.message}
+                                    searchable
+                                    required
+                                    className="sm:col-span-2"
                                 />
                             )}
                         />
-                    </SimpleGrid>
-
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" mt="sm">
                         <Controller
                             name="pickupDate"
                             control={cCreate}
                             render={({ field }) => (
                                 <TextInput
-                                    label="Pickup Date*"
+                                    label="Pickup"
                                     type="datetime-local"
-                                    placeholder="Select date/time"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.pickupDate?.message}
+                                    required
                                 />
                             )}
                         />
@@ -1395,110 +1478,89 @@ export default function ParcelsPage() {
                             control={cCreate}
                             render={({ field }) => (
                                 <TextInput
-                                    label="Estimated Delivery Date*"
+                                    label="Estimated delivery"
                                     type="datetime-local"
-                                    placeholder="Select date/time"
                                     value={field.value}
                                     onChange={field.onChange}
                                     error={eCreate.estimatedDeliveryDate?.message}
+                                    required
                                 />
                             )}
                         />
-                    </SimpleGrid>
-
-                    <div className="mt-md">
-                        <Text fw={600} mb={6}>
-                            Package Images (upload to Cloudinary)
-                        </Text>
-                        <Group gap="xs" align="center">
-                            <FileButton
-                                accept="image/*"
-                                multiple
-                                onChange={async (files) => {
-                                    if (!files || !files.length) return;
-                                    const key = "upload-create-images";
-                                    setLoadingKey(key, true);
-                                    const uploaded: string[] = [];
-                                    try {
-                                        for (const f of files) {
-                                            const res = await uploadToCloudinary(f, { onProgress: () => { } });
-                                            uploaded.push(res.url);
-                                        }
-                                        const curr = wCreate("imageUrls") || [];
-                                        svCreate("imageUrls", [...curr, ...uploaded]);
-                                        toast.success(`Uploaded ${uploaded.length} image(s)`);
-                                    } catch (e: any) {
-                                        logErr("upload-create-images", e, { count: files?.length });
-                                        toast.error(getErrMsg(e));
-                                    } finally {
-                                        setLoadingKey(key, false);
-                                    }
-                                }}
-                            >
-                                {(props) => (
-                                    <Button
-                                        {...props}
-                                        variant="light"
-                                        leftSection={<LuImage />}
-                                        loading={isLoading("upload-create-images")}
-                                    >
-                                        Upload images
-                                    </Button>
-                                )}
-                            </FileButton>
-                            <Text size="sm" c="dimmed">
-                                Uploaded URLs are saved with the parcel.
-                            </Text>
-                        </Group>
-
-                        {wCreate("imageUrls")?.length ? (
-                            <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm" mt="sm">
-                                {wCreate("imageUrls").map((u, i) => (
-                                    <div key={i} className="relative">
-                                        <a href={u} target="_blank" rel="noreferrer">
-                                            <SafeImage src={u} alt={`image ${i + 1}`} />
-                                        </a>
-                                        <ActionIcon
-                                            variant="light"
-                                            color="red"
-                                            className="absolute top-2 right-2"
-                                            onClick={() => {
-                                                const curr = [...(wCreate("imageUrls") || [])];
-                                                curr.splice(i, 1);
-                                                svCreate("imageUrls", curr);
-                                            }}
-                                            aria-label="Remove"
-                                        >
-                                            <LuTrash2 />
-                                        </ActionIcon>
-                                    </div>
-                                ))}
-                            </SimpleGrid>
-                        ) : null}
                     </div>
+                </FormSection>
 
-                    <Group justify="flex-end" mt="xl">
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                if (isLoading("create-parcel") || isLoading("upload-create-images")) return;
-                                setCreateOpen(false);
-                                rCreate();
-                            }}
-                            color="#FF5A00"
-                            disabled={isLoading("create-parcel") || isLoading("upload-create-images")}
-                        >
-                            Cancel
-                        </Button>
-                        <Button type="submit" color="#FF5A00" loading={isLoading("create-parcel")}>
-                            Create
-                        </Button>
-                    </Group>
-                </form>
-            </Modal>
+                <FormSection title="Package photos" description="Optional. Shown to the customer on the tracking page." icon={<LuImage />}>
+                    <FileButton
+                        accept="image/*"
+                        multiple
+                        onChange={async (files) => {
+                            if (!files || !files.length) return;
+                            const key = "upload-create-images";
+                            setLoadingKey(key, true);
+                            const uploaded: string[] = [];
+                            try {
+                                for (const f of files) {
+                                    const res = await uploadToCloudinary(f, { onProgress: () => { } });
+                                    uploaded.push(res.url);
+                                }
+                                const curr = wCreate("imageUrls") || [];
+                                svCreate("imageUrls", [...curr, ...uploaded]);
+                                toast.success(`Uploaded ${uploaded.length} image(s)`);
+                            } catch (e: any) {
+                                logErr("upload-create-images", e, { count: files?.length });
+                                toast.error(getErrMsg(e));
+                            } finally {
+                                setLoadingKey(key, false);
+                            }
+                        }}
+                    >
+                        {(props) => (
+                            <button
+                                type="button"
+                                {...props}
+                                disabled={isLoading("upload-create-images")}
+                                className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-page)]/60 px-6 py-7 text-center transition-colors hover:border-[var(--brand-navy)] hover:bg-[var(--brand-navy-50)] disabled:opacity-60"
+                            >
+                                <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+                                    {isLoading("upload-create-images") ? <Loader size="xs" /> : <LuUpload className="h-4 w-4" />}
+                                </span>
+                                <span className="text-[13px] font-medium text-[var(--text-strong)]">
+                                    {isLoading("upload-create-images") ? "Uploading…" : "Click to upload images"}
+                                </span>
+                                <span className="text-xs text-[var(--text-faint)]">PNG or JPG · multiple files allowed</span>
+                            </button>
+                        )}
+                    </FileButton>
+
+                    {wCreate("imageUrls")?.length ? (
+                        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                            {wCreate("imageUrls").map((u, i) => (
+                                <div key={i} className="group relative overflow-hidden rounded-lg ring-1 ring-[var(--border-subtle)]">
+                                    <a href={u} target="_blank" rel="noreferrer">
+                                        <SafeImage src={u} alt={`image ${i + 1}`} />
+                                    </a>
+                                    <button
+                                        type="button"
+                                        aria-label="Remove image"
+                                        onClick={() => {
+                                            const curr = [...(wCreate("imageUrls") || [])];
+                                            curr.splice(i, 1);
+                                            svCreate("imageUrls", curr);
+                                        }}
+                                        className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-md bg-white/90 text-[var(--accent-red)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus:opacity-100"
+                                    >
+                                        <LuTrash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
+                </FormSection>
+            </AdminModal>
 
             {/* ============================ Edit Parcel ============================= */}
-            <Modal
+            <AdminModal
                 opened={!!editOpen}
                 onClose={() => {
                     if (editOpen && isLoading(`update-parcel-${editOpen._id}`)) return;
@@ -1507,56 +1569,164 @@ export default function ParcelsPage() {
                     setPendingEditData(null);
                     setEditError(null);
                 }}
-                centered
-                size="xl"
-                title={<Logo size="large" />}
-                withinPortal
-                zIndex={3000}
+                size={880}
+                icon={<LuPencil />}
+                title="Edit parcel"
+                description="Changes are saved after you confirm."
+                meta={
+                    editOpen?.trackingId ? (
+                        <span className="mt-1 hidden rounded-md bg-[var(--surface-muted)] px-2 py-1 font-mono text-[11px] text-[var(--text-muted)] sm:block">
+                            {editOpen.trackingId}
+                        </span>
+                    ) : null
+                }
+                onSubmit={hEdit((data) => {
+                    setEditError(null);
+                    setPendingEditData(data);
+                    setConfirmEditSave(true);
+                })}
+                footer={
+                    <>
+                        <ModalCancel
+                            onClick={() => {
+                                if (editOpen && isLoading(`update-parcel-${editOpen._id}`)) return;
+                                setEditOpen(null);
+                                setConfirmEditSave(false);
+                                setPendingEditData(null);
+                                setEditError(null);
+                            }}
+                            disabled={editOpen ? isLoading(`update-parcel-${editOpen._id}`) : false}
+                        />
+                        <Button type="submit" color="brandOrange" loading={editOpen ? isLoading(`update-parcel-${editOpen._id}`) : false}>
+                            Save changes
+                        </Button>
+                    </>
+                }
             >
-                <form
-                    onSubmit={hEdit((data) => {
-                        setEditError(null);
-                        setPendingEditData(data);
-                        setConfirmEditSave(true);
-                    })}
-                >
-                    <Group justify="space-between" mb="xs">
-                        <Text fw={700} size="lg">
-                            Edit Parcel
-                        </Text>
-                        {editOpen?.trackingId ? (
-                            <Badge variant="light" color="gray">
-                                {editOpen.trackingId}
-                            </Badge>
-                        ) : null}
-                    </Group>
+                {editError ? (
+                    <div className="mb-6 rounded-lg border border-red-200 bg-[var(--accent-red-50)] px-4 py-3 text-[13px] font-medium text-[var(--accent-red)]">
+                        {editError}
+                    </div>
+                ) : null}
 
-                    {editError ? (
-                        <Text c="red" fw={600} size="sm" mb="sm">
-                            {editError}
-                        </Text>
-                    ) : null}
+                <FormSection title="Status & tracking" description="Changing the tracking ID updates the public tracking link." icon={<LuActivity />}>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                        <Controller
+                            name="currentStatus"
+                            control={cEdit}
+                            render={({ field }) => (
+                                <Select
+                                    comboboxProps={SELECT_COMBOBOX_PROPS}
+                                    label="Current status"
+                                    placeholder="Select"
+                                    data={SHIPMENT_STATUS_META.map((s) => ({ value: s.key, label: s.label }))}
+                                    value={(field.value as any) || undefined}
+                                    onChange={(v) => field.onChange(v || undefined)}
+                                    error={eEdit.currentStatus?.message}
+                                />
+                            )}
+                        />
+                        <Controller
+                            name="trackingId"
+                            control={cEdit}
+                            render={({ field }) => (
+                                <TextInput
+                                    label="Tracking ID"
+                                    placeholder="TRK-1700000000000-A1B2C3"
+                                    value={field.value || ""}
+                                    onChange={field.onChange}
+                                    error={eEdit.trackingId?.message}
+                                    classNames={{ input: "font-mono" }}
+                                />
+                            )}
+                        />
+                    </div>
+                    <Controller
+                        name="progress"
+                        control={cEdit}
+                        render={({ field }) => {
+                            const manual = typeof field.value === "number";
+                            const auto = STATUS_STEP[String(wEdit("currentStatus") || editOpen?.currentStatus || "PENDING")] ?? 0;
+                            return (
+                                <div className="mt-4">
+                                    <Group justify="space-between" mb={6}>
+                                        <div>
+                                            <Text size="sm" fw={500}>Tracking page progress</Text>
+                                            <Text size="xs" c="dimmed">
+                                                {manual ? "Set manually" : `Automatic from status (${auto}%)`}
+                                            </Text>
+                                        </div>
+                                        <Switch
+                                            label="Override"
+                                            checked={manual}
+                                            onChange={(e) => field.onChange(e.currentTarget.checked ? auto : null)}
+                                        />
+                                    </Group>
+                                    <Group gap="md" align="center">
+                                        <Slider
+                                            className="flex-1"
+                                            color="brandOrange"
+                                            min={0}
+                                            max={100}
+                                            step={1}
+                                            disabled={!manual}
+                                            value={manual ? (field.value as number) : auto}
+                                            onChange={(v) => field.onChange(v)}
+                                            marks={[{ value: 0 }, { value: 25 }, { value: 50 }, { value: 75 }, { value: 100 }]}
+                                            label={(v) => `${v}%`}
+                                        />
+                                        <NumberInput
+                                            w={88}
+                                            min={0}
+                                            max={100}
+                                            suffix="%"
+                                            disabled={!manual}
+                                            value={manual ? (field.value as number) : auto}
+                                            onChange={(v) => field.onChange(typeof v === "number" ? Math.min(100, Math.max(0, Math.round(v))) : 0)}
+                                            aria-label="Progress percent"
+                                        />
+                                    </Group>
+                                </div>
+                            );
+                        }}
+                    />
+                </FormSection>
 
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-                        <Paper withBorder p="md" radius="md">
-                            <Group mb={6}>
-                                <ThemeIcon variant="light">
-                                    <LuUser />
-                                </ThemeIcon>
-                                <Text fw={700}>Sender</Text>
-                            </Group>
-                            {(
-                                [
-                                    ["sender.name", "Full name", "—"],
-                                    ["sender.email", "Email", "—"],
-                                    ["sender.phone", "Phone", "—"],
-                                    ["sender.address", "Address", "—"],
-                                    ["sender.city", "City", "—"],
-                                    ["sender.state", "State", "—"],
-                                    ["sender.postalCode", "Postal Code", "—"],
-                                    ["sender.country", "Country", "—"],
-                                ] as const
-                            ).map(([name, label, ph]) => (
+                {(
+                    [
+                        {
+                            key: "sender",
+                            title: "Sender",
+                            fields: [
+                                ["sender.name", "Full name"],
+                                ["sender.email", "Email"],
+                                ["sender.phone", "Phone"],
+                                ["sender.address", "Address"],
+                                ["sender.city", "City"],
+                                ["sender.state", "State"],
+                                ["sender.postalCode", "Postal code"],
+                                ["sender.country", "Country"],
+                            ],
+                        },
+                        {
+                            key: "receiver",
+                            title: "Receiver",
+                            fields: [
+                                ["receiver.name", "Full name"],
+                                ["receiver.email", "Email"],
+                                ["receiver.phone", "Phone"],
+                                ["receiver.address", "Address"],
+                                ["receiver.city", "City"],
+                                ["receiver.state", "State / region"],
+                                ["receiver.postalCode", "Postal code"],
+                                ["receiver.country", "Country"],
+                            ],
+                        },
+                    ] as const
+                ).map((party) => (
+                    <FormSection key={party.key} title={party.title} icon={<LuUser />}>
+                        <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+                            {party.fields.map(([name, label]) => (
                                 <Controller
                                     key={name}
                                     name={name as any}
@@ -1564,58 +1734,19 @@ export default function ParcelsPage() {
                                     render={({ field }) => (
                                         <TextInput
                                             label={label}
-                                            placeholder={ph}
                                             value={field.value ?? ""}
                                             onChange={field.onChange}
-                                            error={(eEdit as any)?.sender?.[name.split(".")[1]]?.message}
-                                            mt="xs"
+                                            error={(eEdit as any)?.[party.key]?.[name.split(".")[1]]?.message}
                                         />
                                     )}
                                 />
                             ))}
-                        </Paper>
+                        </div>
+                    </FormSection>
+                ))}
 
-                        <Paper withBorder p="md" radius="md">
-                            <Group mb={6}>
-                                <ThemeIcon variant="light">
-                                    <LuUser />
-                                </ThemeIcon>
-                                <Text fw={700}>Receiver</Text>
-                            </Group>
-                            {(
-                                [
-                                    ["receiver.name", "Full name", "—"],
-                                    ["receiver.email", "Email", "—"],
-                                    ["receiver.phone", "Phone", "—"],
-                                    ["receiver.address", "Address", "—"],
-                                    ["receiver.city", "City", "—"],
-                                    ["receiver.state", "State/Region", "—"],
-                                    ["receiver.postalCode", "Postal Code", "—"],
-                                    ["receiver.country", "Country", "—"],
-                                ] as const
-                            ).map(([name, label, ph]) => (
-                                <Controller
-                                    key={name}
-                                    name={name as any}
-                                    control={cEdit}
-                                    render={({ field }) => (
-                                        <TextInput
-                                            label={label}
-                                            placeholder={ph}
-                                            value={field.value ?? ""}
-                                            onChange={field.onChange}
-                                            error={(eEdit as any)?.receiver?.[name.split(".")[1]]?.message}
-                                            mt="xs"
-                                        />
-                                    )}
-                                />
-                            ))}
-                        </Paper>
-                    </SimpleGrid>
-
-                    <Divider my="md" />
-
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+                <FormSection title="Shipment" icon={<LuPackage />}>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
                         <Controller
                             name="description"
                             control={cEdit}
@@ -1626,8 +1757,9 @@ export default function ParcelsPage() {
                                     value={field.value || ""}
                                     onChange={field.onChange}
                                     error={eEdit.description?.message}
-                                    autosize={false}
-                                    minRows={4}
+                                    autosize
+                                    minRows={3}
+                                    className="sm:col-span-2"
                                 />
                             )}
                         />
@@ -1636,8 +1768,9 @@ export default function ParcelsPage() {
                             control={cEdit}
                             render={({ field }) => (
                                 <NumberInput
-                                    label="Weight (kg)"
-                                    placeholder="e.g. 10.2"
+                                    label="Weight"
+                                    placeholder="10.2"
+                                    rightSection={<span className="pr-3 text-xs text-[var(--text-faint)]">kg</span>}
                                     value={field.value as any}
                                     onChange={(v) => field.onChange(v ?? undefined)}
                                     error={eEdit.weight?.message}
@@ -1651,40 +1784,30 @@ export default function ParcelsPage() {
                             render={({ field }) => (
                                 <TextInput
                                     label="Dimensions"
-                                    placeholder="e.g. 30 × 20 × 15 cm"
+                                    placeholder="30 × 20 × 15 cm"
                                     value={field.value || ""}
                                     onChange={field.onChange}
                                     error={eEdit.dimensions?.message}
                                 />
                             )}
                         />
-                    </SimpleGrid>
+                    </div>
+                </FormSection>
 
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
+                <FormSection title="Route & schedule" icon={<LuRoute />}>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
                         <Controller
                             name="fromLocation"
                             control={cEdit}
                             render={({ field }) => (
-                                <TextInput
-                                    label="From"
-                                    placeholder="Origin"
-                                    value={field.value || ""}
-                                    onChange={field.onChange}
-                                    error={eEdit.fromLocation?.message}
-                                />
+                                <TextInput label="From" placeholder="Origin" value={field.value || ""} onChange={field.onChange} error={eEdit.fromLocation?.message} />
                             )}
                         />
                         <Controller
                             name="toLocation"
                             control={cEdit}
                             render={({ field }) => (
-                                <TextInput
-                                    label="To"
-                                    placeholder="Destination"
-                                    value={field.value || ""}
-                                    onChange={field.onChange}
-                                    error={eEdit.toLocation?.message}
-                                />
+                                <TextInput label="To" placeholder="Destination" value={field.value || ""} onChange={field.onChange} error={eEdit.toLocation?.message} />
                             )}
                         />
                         <Controller
@@ -1693,30 +1816,22 @@ export default function ParcelsPage() {
                             render={({ field }) => (
                                 <Select
                                     comboboxProps={SELECT_COMBOBOX_PROPS}
-                                    label="Transport Means"
-                                    placeholder="Select"
+                                    label="Transport means"
+                                    placeholder="Select a carrier"
                                     data={tmOptions}
                                     value={field.value || undefined}
                                     onChange={(v) => field.onChange(v || undefined)}
                                     error={eEdit.transportMeans?.message}
+                                    searchable
+                                    className="sm:col-span-2"
                                 />
                             )}
                         />
-                    </SimpleGrid>
-
-                    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
                         <Controller
                             name="pickupDate"
                             control={cEdit}
                             render={({ field }) => (
-                                <TextInput
-                                    label="Pickup Date"
-                                    type="datetime-local"
-                                    placeholder="Select date/time"
-                                    value={field.value || ""}
-                                    onChange={field.onChange}
-                                    error={eEdit.pickupDate?.message}
-                                />
+                                <TextInput label="Pickup" type="datetime-local" value={field.value || ""} onChange={field.onChange} error={eEdit.pickupDate?.message} />
                             )}
                         />
                         <Controller
@@ -1724,9 +1839,8 @@ export default function ParcelsPage() {
                             control={cEdit}
                             render={({ field }) => (
                                 <TextInput
-                                    label="Estimated Delivery"
+                                    label="Estimated delivery"
                                     type="datetime-local"
-                                    placeholder="Select date/time"
                                     value={field.value || ""}
                                     onChange={field.onChange}
                                     error={eEdit.estimatedDeliveryDate?.message}
@@ -1738,68 +1852,18 @@ export default function ParcelsPage() {
                             control={cEdit}
                             render={({ field }) => (
                                 <TextInput
-                                    label="Actual Delivery"
+                                    label="Actual delivery"
+                                    description="Leave empty until delivered"
                                     type="datetime-local"
-                                    placeholder="Select date/time"
                                     value={field.value || ""}
                                     onChange={field.onChange}
                                     error={eEdit.actualDeliveryDate?.message}
                                 />
                             )}
                         />
-                    </SimpleGrid>
-
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" mt="sm">
-                        <Controller
-                            name="currentStatus"
-                            control={cEdit}
-                            render={({ field }) => (
-                                <Select
-                                    comboboxProps={SELECT_COMBOBOX_PROPS}
-                                    label="Current Status"
-                                    placeholder="Select"
-                                    data={[
-                                        "PENDING",
-                                        "DISPATCHED",
-                                        "IN_TRANSIT",
-                                        "ARRIVED",
-                                        "CUSTOMS",
-                                        "DELIVERED",
-                                        "CANCELLED",
-                                    ].map((s) => ({ value: s, label: s.replaceAll("_", " ") }))}
-                                    value={(field.value as any) || undefined}
-                                    onChange={(v) => field.onChange(v || undefined)}
-                                    error={eEdit.currentStatus?.message}
-                                />
-                            )}
-                        />
-                    </SimpleGrid>
-
-                    <Group justify="flex-end" mt="xl">
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                if (editOpen && isLoading(`update-parcel-${editOpen._id}`)) return;
-                                setEditOpen(null);
-                                setConfirmEditSave(false);
-                                setPendingEditData(null);
-                                setEditError(null);
-                            }}
-                            color="#FF5A00"
-                            disabled={editOpen ? isLoading(`update-parcel-${editOpen._id}`) : false}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            color="#FF5A00"
-                            loading={editOpen ? isLoading(`update-parcel-${editOpen._id}`) : false}
-                        >
-                            Save
-                        </Button>
-                    </Group>
-                </form>
-            </Modal>
+                    </div>
+                </FormSection>
+            </AdminModal>
 
             {/* Confirm before saving edits (parcel) */}
             <ConfirmationModal
@@ -1824,34 +1888,14 @@ export default function ParcelsPage() {
             />
 
             {/* ============================ Details Modal =========================== */}
-            <Modal
+            <AdminModal
                 opened={!!detailsParcel}
                 onClose={() => setDetailsParcel(null)}
-                centered
-                size="xl"
-                withinPortal
-                zIndex={3000}
-                title={
-                    <Group gap="sm" align="center" wrap="nowrap">
-                        <Logo size="large" />
-                        <div style={{ flex: 1 }}>
-                            <Text fw={800} size="lg" className="truncate">
-                                {detailsParcel ? `Parcel — ${detailsParcel.trackingId}` : "Parcel details"}
-                            </Text>
-                            <Text size="sm" c="dimmed" className="truncate">
-                                {detailsParcel?.description || "Shipment details & tracking overview"}
-                            </Text>
-                        </div>
-                        {detailsParcel && (
-                            <Badge
-                                variant="light"
-                                color={STATUS_COLOR[detailsParcel.currentStatus as StatusKey] ?? "gray"}
-                            >
-                                {detailsParcel.currentStatus}
-                            </Badge>
-                        )}
-                    </Group>
-                }
+                size={960}
+                icon={<LuPackage />}
+                title={<span className="font-mono text-[16px]">{detailsParcel?.trackingId ?? "Parcel details"}</span>}
+                description={detailsParcel?.description || "Shipment details & tracking overview"}
+                meta={detailsParcel ? <span className="mt-1 shrink-0"><StatusPill status={detailsParcel.currentStatus as string} /></span> : null}
             >
                 {detailsParcel ? (
                     <Stack gap="md">
@@ -1894,8 +1938,12 @@ export default function ParcelsPage() {
                                             Delivery progress
                                         </Text>
                                         <Progress
-                                            value={STATUS_STEP[String(detailsParcel.currentStatus || "PENDING")] ?? 20}
-                                            color="#FF5A00"
+                                            value={
+                                                typeof detailsParcel.progress === "number"
+                                                    ? detailsParcel.progress
+                                                    : STATUS_STEP[String(detailsParcel.currentStatus || "PENDING")] ?? 0
+                                            }
+                                            color="brandOrange"
                                             radius="xl"
                                             size="lg"
                                         />
@@ -2137,7 +2185,7 @@ export default function ParcelsPage() {
                                         subtitle="Add shipment events (e.g. Dispatched, In Transit, Customs) to keep customers informed."
                                         cta={
                                             <Button
-                                                color="#FF5A00"
+                                                color="brandOrange"
                                                 leftSection={<LuPlus />}
                                                 onClick={() => setTimelineOpen(detailsParcel)}
                                             >
@@ -2217,7 +2265,7 @@ export default function ParcelsPage() {
                                         subtitle="Add tracking locations (latitude & longitude) to create a live movement history."
                                         cta={
                                             <Button
-                                                color="#FF5A00"
+                                                color="brandOrange"
                                                 leftSection={<LuPlus />}
                                                 onClick={() => setRoutesOpen(detailsParcel)}
                                             >
@@ -2314,7 +2362,7 @@ export default function ParcelsPage() {
                                         subtitle="Add package images for proof of packaging, inspection, or content confirmation."
                                         cta={
                                             <Button
-                                                color="#FF5A00"
+                                                color="brandOrange"
                                                 leftSection={<LuPlus />}
                                                 onClick={() => setImagesOpen(detailsParcel)}
                                             >
@@ -2355,22 +2403,16 @@ export default function ParcelsPage() {
                         </Tabs>
                     </Stack>
                 ) : null}
-            </Modal>
+            </AdminModal>
 
             {/* ============================ Images Modal ============================ */}
-            <Modal
+            <AdminModal
                 opened={!!imagesOpen}
                 onClose={() => setImagesOpen(null)}
-                centered
-                size="lg"
-                withinPortal
-                zIndex={3000}
-                title={
-                    <Group gap="sm" align="center">
-                        <LuImage />
-                        <Text fw={800}>Manage Images</Text>
-                    </Group>
-                }
+                size={760}
+                icon={<LuImage />}
+                title="Package images"
+                description={imagesOpen ? <span className="font-mono">{imagesOpen.trackingId}</span> : undefined}
             >
                 {imagesOpen && (
                     <>
@@ -2521,7 +2563,7 @@ export default function ParcelsPage() {
                         )}
                     </>
                 )}
-            </Modal>
+            </AdminModal>
 
             {/* Image delete confirmation */}
             <ConfirmationModal
@@ -2566,7 +2608,7 @@ export default function ParcelsPage() {
             />
 
             {/* ============================ Timeline Modal =========================== */}
-            <Modal
+            <AdminModal
                 opened={!!timelineOpen}
                 onClose={() => {
                     setTimelineOpen(null);
@@ -2576,16 +2618,10 @@ export default function ParcelsPage() {
                     setTimelineError(null);
                     rTL();
                 }}
-                centered
-                size="lg"
-                withinPortal
-                zIndex={3000}
-                title={
-                    <Group gap="sm" align="center">
-                        <RiMapPinTimeLine />
-                        <Text fw={800}>Manage Timeline</Text>
-                    </Group>
-                }
+                size={760}
+                icon={<RiMapPinTimeLine />}
+                title="Shipment timeline"
+                description={timelineOpen ? <span className="font-mono">{timelineOpen.trackingId}</span> : undefined}
             >
                 {timelineOpen ? (
                     <>
@@ -2643,7 +2679,7 @@ export default function ParcelsPage() {
                                                     "CUSTOMS",
                                                     "DELIVERED",
                                                     "CANCELLED",
-                                                ].map((s) => ({ value: s, label: s.replaceAll("_", " ") }))}
+                                                ].map((s) => ({ value: s, label: humanize(s) }))}
                                                 value={field.value}
                                                 onChange={(v) => field.onChange(v || "IN_TRANSIT")}
                                                 error={eTL.status?.message}
@@ -2737,7 +2773,7 @@ export default function ParcelsPage() {
                                     )}
                                     <Button
                                         type="submit"
-                                        color="#FF5A00"
+                                        color="brandOrange"
                                         loading={isLoading(
                                             `${editTL ? "update" : "create"}-timeline-${timelineOpen._id}-${editTL?.item?._id || "new"}`
                                         )}
@@ -2822,7 +2858,7 @@ export default function ParcelsPage() {
                         )}
                     </>
                 ) : null}
-            </Modal>
+            </AdminModal>
 
             {/* Confirm: submit TL when editing */}
             <ConfirmationModal
@@ -2855,7 +2891,7 @@ export default function ParcelsPage() {
             />
 
             {/* ============================= Routes Modal ============================ */}
-            <Modal
+            <AdminModal
                 opened={!!routesOpen}
                 onClose={() => {
                     setRoutesOpen(null);
@@ -2865,16 +2901,10 @@ export default function ParcelsPage() {
                     setRouteError(null);
                     rRT();
                 }}
-                centered
-                size="lg"
-                withinPortal
-                zIndex={3000}
-                title={
-                    <Group gap="sm" align="center">
-                        <LuMap />
-                        <Text fw={800}>Manage Live Routes</Text>
-                    </Group>
-                }
+                size={760}
+                icon={<LuMap />}
+                title="Live routes"
+                description={routesOpen ? <span className="font-mono">{routesOpen.trackingId}</span> : undefined}
             >
                 {routesOpen ? (
                     <>
@@ -3013,7 +3043,7 @@ export default function ParcelsPage() {
                                     )}
                                     <Button
                                         type="submit"
-                                        color="#FF5A00"
+                                        color="brandOrange"
                                         loading={isLoading(
                                             `${editRT ? "update" : "create"}-route-${routesOpen._id}-${editRT?.item?._id || "new"}`
                                         )}
@@ -3130,7 +3160,7 @@ export default function ParcelsPage() {
                         )}
                     </>
                 ) : null}
-            </Modal>
+            </AdminModal>
 
             {/* Confirm: submit Route when editing */}
             <ConfirmationModal

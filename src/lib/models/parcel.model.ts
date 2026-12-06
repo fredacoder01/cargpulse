@@ -66,6 +66,8 @@ export interface IParcel extends Document {
     fromLocation: string;
     toLocation: string;
     currentStatus: ShipmentStatus;
+    // Admin-set progress (0–100) for the tracking page; null = derive from currentStatus
+    progress?: number | null;
 
     timelines: ITimelineEvent[];
     liveRoutes: ILocationPoint[];
@@ -164,6 +166,7 @@ const ParcelSchema: Schema<IParcel> = new Schema(
         toLocation: { type: String, required: true },
 
         currentStatus: { type: String, enum: Object.values(ShipmentStatus), default: ShipmentStatus.PENDING },
+        progress: { type: Number, min: 0, max: 100, default: null },
 
         timelines: { type: [TimelineEventSchema], default: [] },
         liveRoutes: { type: [LocationPointSchema], default: [] },

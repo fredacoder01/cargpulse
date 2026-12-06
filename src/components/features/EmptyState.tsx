@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import Button1 from "@/components/ui/button/Button1";
+import { Button } from "@/components/ui/button/Button";
+import { Plus } from "lucide-react";
 import { MdInbox, MdLocalShipping, MdPayment, MdQuestionAnswer, MdBusiness, MdContactMail, MdSettings } from "react-icons/md";
 
 interface EmptyStateProps {
@@ -15,13 +16,13 @@ interface EmptyStateProps {
 }
 
 const iconMap: Record<string, React.ReactNode> = {
-    parcel: <MdLocalShipping size={64} />,
-    payment: <MdPayment size={64} />,
-    faq: <MdQuestionAnswer size={64} />,
-    project: <MdBusiness size={64} />,
-    contact: <MdContactMail size={64} />,
-    service: <MdSettings size={64} />,
-    default: <MdInbox size={64} />,
+    parcel: <MdLocalShipping size={44} />,
+    payment: <MdPayment size={44} />,
+    faq: <MdQuestionAnswer size={44} />,
+    project: <MdBusiness size={44} />,
+    contact: <MdContactMail size={44} />,
+    service: <MdSettings size={44} />,
+    default: <MdInbox size={44} />,
 };
 
 const EmptyState: React.FC<EmptyStateProps> = ({
@@ -33,30 +34,25 @@ const EmptyState: React.FC<EmptyStateProps> = ({
     const displayIcon = icon || iconMap.default;
 
     return (
-        <div className="flex items-center justify-center py-20">
+        <div className="flex items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] px-6 py-16">
             <div className="text-center max-w-md">
-                <div className="flex justify-center mb-6">
-                    <div className="text-gray-400 dark:text-gray-600">
+                <div className="flex justify-center mb-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--text-faint)] [&_svg]:!h-6 [&_svg]:!w-6">
                         {displayIcon}
                     </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-2 custom-black-white-theme-switch-text">
+                <h3 className="text-base font-semibold mb-1 text-[var(--text-strong)]">
                     {title}
                 </h3>
                 {description && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+                    <p className="text-[13px] text-[var(--text-muted)] mb-5">
                         {description}
                     </p>
                 )}
                 {action && (
-                    <div className="max-w-xs mx-auto">
-                        <Button1
-                            text={action.label}
-                            onClick={action.onClick}
-                            isLoading={false}
-                            loadingText="Loading..."
-                        />
-                    </div>
+                    <Button onClick={action.onClick} color="brandOrange" size="sm" leftSection={<Plus className="h-4 w-4" />}>
+                        {action.label}
+                    </Button>
                 )}
             </div>
         </div>

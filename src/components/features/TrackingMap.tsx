@@ -13,6 +13,10 @@ import type { LatLngTuple } from "leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+// Marketing brand: charcoal route, orange current position.
+const ROUTE_COLOR = "#26231f";
+const CURRENT_COLOR = "#ff5a00";
+
 /* ------------------------------- Types ------------------------------- */
 export type LocationPoint = {
     latitude: number;
@@ -102,20 +106,14 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
         return [0, 0];
     }, [center, coords]);
 
+    const frameClass = `relative w-full overflow-hidden bg-neutral-100 ${rounded ? "rounded-xl border border-neutral-200" : ""}`;
+
     if (!isClient) {
         return (
-            <div
-                className={`w-full ${rounded ? "rounded-3xl" : ""} bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 flex items-center justify-center border-2 border-gray-200 dark:border-gray-700`}
-                style={{ height }}
-            >
-                <div className="text-center">
-                    <div className="relative">
-                        <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-300 dark:border-gray-600 border-t-[var(--bg-general)] mx-auto mb-4"></div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="w-8 h-8 bg-[var(--bg-general)] rounded-full animate-pulse"></div>
-                        </div>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm font-poppins font-medium">Loading map…</p>
+            <div className={`${frameClass} flex items-center justify-center`} style={{ height }}>
+                <div className="flex items-center gap-3 text-sm text-neutral-500">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-navy" />
+                    Loading map…
                 </div>
             </div>
         );
@@ -123,21 +121,18 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
 
     if (!points.length) {
         return (
-            <div
-                className={`w-full ${rounded ? "rounded-3xl" : ""} bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 flex items-center justify-center border-2 border-gray-200 dark:border-gray-700`}
-                style={{ height }}
-            >
-                <div className="text-center px-6">
-                    <div className="w-20 h-20 bg-gradient-to-br from-gray-300 to-gray-400 dark:from-gray-600 dark:to-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-10 h-10 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className={`${frameClass} flex items-center justify-center`} style={{ height }}>
+                <div className="px-6 text-center">
+                    <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-400 ring-1 ring-neutral-200">
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
-                    <p className="text-gray-700 dark:text-gray-200 font-semibold text-base font-poppins mb-2">No location data available</p>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm font-poppins">Live route points will appear here when available</p>
+                    <p className="text-sm font-medium text-neutral-900">No location data yet</p>
+                    <p className="mt-1 text-sm text-neutral-500">Route points will appear here as scans come in.</p>
                 </div>
             </div>
         );
@@ -147,27 +142,15 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
 
     return (
         <div
-            className={`relative w-full border-2 border-gray-2000 dark:border-gray-700 ${rounded ? "rounded-3xl overflow-hidden" : ""} bg-gray-50 dark:bg-gray-900`}
+            // Desaturated basemap keeps the brand-coloured route as the focal point.
+            className={`${frameClass} [&_.leaflet-tile-pane]:grayscale [&_.leaflet-tile-pane]:opacity-80`}
             style={{ height }}
         >
-            {/* Subtle background pattern so routes still look "on a map" when tiles fail */}
-            <div className="absolute inset-0 pointer-events-none z-0" aria-hidden>
-                <div className="w-full h-full opacity-[0.08] dark:opacity-[0.12]" style={{
-                    backgroundImage:
-                        "linear-gradient(#000000 1px, transparent 1px), linear-gradient(90deg, #000000 1px, transparent 1px)",
-                    backgroundSize: "40px 40px",
-                }} />
-            </div>
-
-            {/* Gradient overlay for professional look */}
-            <div className="absolute inset-0 pointer-events-none z-[1] bg-gradient-to-br from-transparent via-transparent to-gray-50/30 dark:to-gray-900/30" aria-hidden></div>
-
             <MapContainer
                 center={fallbackCenter}
                 zoom={5}
                 style={{ height: "100%", width: "100%", zIndex: 10 }}
-                className={`${rounded ? "rounded-3xl" : ""} font-poppins`}
-                scrollWheelZoom={true}
+                scrollWheelZoom={false}
                 zoomControl={true}
                 attributionControl={true}
             >
@@ -191,28 +174,11 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
                     <Polyline
                         positions={coords}
                         pathOptions={{
-                            color: "#FF5A00",
-                            weight: 6,
-                            opacity: 0.95,
+                            color: ROUTE_COLOR,
+                            weight: 3,
+                            opacity: 0.9,
                             lineJoin: "round",
                             lineCap: "round",
-                            dashArray: coords.length > 2 ? "8,12" : undefined,
-                        }}
-                    />
-                )}
-
-                {/* Animated route line for better visual appeal */}
-                {showPolyline && coords.length >= 2 && (
-                    <Polyline
-                        positions={coords}
-                        pathOptions={{
-                            color: "#FF8C42",
-                            weight: 8,
-                            opacity: 0.3,
-                            lineJoin: "round",
-                            lineCap: "round",
-                            dashArray: "20,10",
-                            className: "route-glow",
                         }}
                     />
                 )}
@@ -221,85 +187,55 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
                 {points.map((p, idx) => {
                     const isFirst = idx === 0;
                     const isCurrent = idx === lastIdx;
-                    const color = isCurrent ? "#FF5A00" : isFirst ? "#10B981" : "#3B82F6";
-                    const radius = isCurrent ? 12 : isFirst ? 10 : 8;
                     const dt = new Date(p.timestamp);
                     const notified = p.sendEmail ?? p.sentEmail ?? false;
 
                     return (
                         <React.Fragment key={p._id || `${p.latitude}-${p.longitude}-${idx}`}>
-                            {/* Outer glow for current location */}
+                            {/* Halo for current location */}
                             {isCurrent && (
                                 <CircleMarker
                                     center={[Number(p.latitude), Number(p.longitude)] as LatLngTuple}
-                                    radius={radius + 6}
-                                    pathOptions={{ 
-                                        color: "#FF5A00", 
-                                        fillColor: "#FF5A00", 
-                                        fillOpacity: 0.2, 
-                                        weight: 0 
+                                    radius={16}
+                                    pathOptions={{
+                                        color: CURRENT_COLOR,
+                                        fillColor: CURRENT_COLOR,
+                                        fillOpacity: 0.25,
+                                        weight: 0,
                                     }}
                                 />
                             )}
                             <CircleMarker
                                 center={[Number(p.latitude), Number(p.longitude)] as LatLngTuple}
-                                radius={radius}
-                                pathOptions={{ 
-                                    color: color, 
-                                    fillColor: color, 
-                                    fillOpacity: 0.95, 
-                                    weight: isCurrent ? 3 : 2 
+                                radius={isCurrent ? 8 : isFirst ? 6 : 4}
+                                pathOptions={{
+                                    color: "#ffffff",
+                                    fillColor: isCurrent ? CURRENT_COLOR : ROUTE_COLOR,
+                                    fillOpacity: 1,
+                                    weight: 2,
                                 }}
                             >
-                            <Popup className="font-poppins">
-                                <div className="text-sm min-w-[240px] font-poppins">
-                                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-200 dark:border-gray-600">
-                                        <div
-                                            className={`w-4 h-4 rounded-full ${isCurrent ? "bg-[var(--bg-general)] animate-pulse" : isFirst ? "bg-green-500" : "bg-blue-500"
-                                                }`}
-                                        />
-                                        <strong className="text-gray-900 dark:text-white font-semibold text-base">
-                                            {isCurrent ? "📍 Current Location" : isFirst ? "🚚 Origin" : `📍 Location ${idx + 1}`}
-                                        </strong>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs mb-3">
-                                        <span className="text-gray-600 dark:text-gray-400 font-medium">Coordinates:</span>
-                                        <span className="font-mono text-gray-700 dark:text-gray-300 text-[10px]">
+                                <Popup>
+                                    <div className="min-w-[200px] text-sm">
+                                        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                                            {isCurrent ? "Current location" : isFirst ? "Origin" : `Stop ${idx + 1}`}
+                                        </p>
+                                        <p className="mt-1 font-semibold text-neutral-900">
+                                            {isNaN(dt.getTime()) ? "N/A" : dt.toLocaleString()}
+                                        </p>
+                                        <p className="mt-1 font-mono text-[11px] text-neutral-500">
                                             {Number(p.latitude).toFixed(4)}, {Number(p.longitude).toFixed(4)}
-                                        </span>
-                                        <span className="text-gray-600 dark:text-gray-400 font-medium">Date:</span>
-                                        <span className="text-gray-700 dark:text-gray-300">
-                                            {isNaN(dt.getTime()) ? "—" : dt.toLocaleString()}
-                                        </span>
+                                        </p>
+                                        {notified && (
+                                            <p className="mt-2 text-xs font-medium text-emerald-700">✓ Customer notified</p>
+                                        )}
                                     </div>
-
-                                    {isCurrent && (
-                                        <div className="mt-2 p-3 bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/30 dark:to-orange-800/30 rounded-lg border border-orange-200 dark:border-orange-700 shadow-sm">
-                                            <p className="text-[var(--bg-general)] dark:text-orange-400 text-xs font-semibold flex items-center gap-2">
-                                                <span className="w-2 h-2 bg-[var(--bg-general)] rounded-full animate-pulse"></span>
-                                                Live — package is currently here
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {notified && (
-                                        <div className="mt-2 p-2 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700">
-                                            <p className="text-green-700 dark:text-green-300 text-xs font-medium flex items-center gap-1">
-                                                <span>✓</span>
-                                                Customer notified
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-                            </Popup>
-                        </CircleMarker>
+                                </Popup>
+                            </CircleMarker>
                         </React.Fragment>
                     );
                 })}
             </MapContainer>
-
-            {/* Suppress tile error messages - routes are visible without basemap */}
         </div>
     );
 };

@@ -59,6 +59,9 @@ import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { Select } from "@/components/ui/select/Select";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { humanize } from "@/lib/utils/humanize";
+import { StatCard } from "@/components/admin/StatCard";
+import { MoreHorizontal } from "lucide-react";
 
 const IssueSchema = z.object({
   parcelId: z.string().min(1, "Parcel ID is required"),
@@ -578,7 +581,7 @@ export default function IssuesPage() {
   };
 
   return (
-    <div className="admin-page-container custom-black-white-theme-switch-bg">
+    <div className="admin-page-container">
       <CustomLoader loading={loading} />
 
       {/* Header */}
@@ -619,7 +622,7 @@ export default function IssuesPage() {
         </div>
 
         <Collapse in={filtersOpen}>
-          <Card className="mb-4" withBorder>
+          <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <TextInput
                 label="Search"
@@ -633,7 +636,7 @@ export default function IssuesPage() {
               />
 
               <div>
-                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                   Type
                 </label>
                 <select
@@ -642,19 +645,19 @@ export default function IssuesPage() {
                     setTypeFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                  className="admin-select"
                 >
                   <option value="all">All Types</option>
                   {Object.values(IssueType).map((type) => (
                     <option key={type} value={type}>
-                      {type.replaceAll("_", " ")}
+                      {humanize(type)}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                   Status
                 </label>
                 <select
@@ -663,19 +666,19 @@ export default function IssuesPage() {
                     setStatusFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                  className="admin-select"
                 >
                   <option value="all">All Statuses</option>
                   {Object.values(IssueStatus).map((status) => (
                     <option key={status} value={status}>
-                      {status.replaceAll("_", " ")}
+                      {humanize(status)}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                   Priority
                 </label>
                 <select
@@ -684,7 +687,7 @@ export default function IssuesPage() {
                     setPriorityFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                  className="admin-select"
                 >
                   <option value="all">All Priorities</option>
                   <option value="LOW">Low</option>
@@ -701,22 +704,7 @@ export default function IssuesPage() {
       {/* Analytics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {analytics.map((item, index) => (
-          <Card key={index} className="border border-[var(--bg-general-light)]">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{item.title}</p>
-                <p className="text-2xl font-bold custom-black-white-theme-switch-text">
-                  {item.value}
-                </p>
-              </div>
-              <div
-                className="p-3 rounded-lg"
-                style={{ backgroundColor: `${item.color}20`, color: item.color }}
-              >
-                {item.icon}
-              </div>
-            </div>
-          </Card>
+          <StatCard key={index} title={item.title} value={item.value} icon={item.icon} color={item.color} />
         ))}
       </div>
 
@@ -783,7 +771,7 @@ export default function IssuesPage() {
                           variant="light"
                           size="sm"
                         >
-                          {issue.type.replaceAll("_", " ")}
+                          {humanize(issue.type)}
                         </Badge>
                       </TableCell>
 
@@ -800,7 +788,7 @@ export default function IssuesPage() {
                             <span className="text-blue-600 dark:text-blue-400 group-hover:underline font-medium">
                               {trackingId || shortId(parcelId)}
                             </span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                            <span className="text-xs text-[var(--text-faint)]">
                               {trackingId ? `ID: ${shortId(parcelId)}` : `Full ID: ${parcelId}`}
                               {senderName || receiverName
                                 ? ` • ${senderName || "Unknown"} → ${receiverName || "Unknown"}`
@@ -814,7 +802,7 @@ export default function IssuesPage() {
 
                       <TableCell>
                         <Badge color={STATUS_COLORS[issue.status] as any} variant="light" size="sm">
-                          {issue.status.replaceAll("_", " ")}
+                          {humanize(issue.status)}
                         </Badge>
                       </TableCell>
 
@@ -824,7 +812,7 @@ export default function IssuesPage() {
                           variant="light"
                           size="sm"
                         >
-                          {issue.priority}
+                          {humanize(issue.priority)}
                         </Badge>
                       </TableCell>
 
@@ -878,9 +866,7 @@ export default function IssuesPage() {
                             },
                           ]}
                         >
-                          <Button variant="subtle" size="xs">
-                            <FaEllipsisV />
-                          </Button>
+                          <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                         </Menu>
                       </TableCell>
                     </TableRow>
@@ -891,12 +877,12 @@ export default function IssuesPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+            <div className="mt-4 flex justify-end">
               <Pagination
                 total={totalPages}
                 value={currentPage}
                 onChange={setCurrentPage}
-                color="#FF5A00"
+                color="brandOrange"
               />
             </div>
           )}
@@ -932,17 +918,17 @@ export default function IssuesPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+              <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                 Type
               </label>
               <select
                 value={formType || IssueType.OTHER}
                 onChange={(e) => setValue("type", e.target.value as IssueType)}
-                className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                className="admin-select"
               >
                 {Object.values(IssueType).map((type) => (
                   <option key={type} value={type}>
-                    {type.replaceAll("_", " ")}
+                    {humanize(type)}
                   </option>
                 ))}
               </select>
@@ -951,30 +937,30 @@ export default function IssuesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+              <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                 Status
               </label>
               <select
                 value={formStatus || IssueStatus.OPEN}
                 onChange={(e) => setValue("status", e.target.value as IssueStatus)}
-                className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                className="admin-select"
               >
                 {Object.values(IssueStatus).map((status) => (
                   <option key={status} value={status}>
-                    {status.replaceAll("_", " ")}
+                    {humanize(status)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+              <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                 Priority
               </label>
               <select
                 value={formPriority || "MEDIUM"}
                 onChange={(e) => setValue("priority", e.target.value as any)}
-                className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                className="admin-select"
               >
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
@@ -1043,7 +1029,7 @@ export default function IssuesPage() {
           />
 
           {/* Payment Resolution Fields */}
-          <div className="border-t border-[var(--bg-general-light)] pt-4">
+          <div className="border-t border-[var(--border-subtle)] pt-4">
             <h3 className="text-lg font-semibold custom-black-white-theme-switch-text mb-4">
               Payment Resolution (Optional)
             </h3>
@@ -1087,16 +1073,16 @@ export default function IssuesPage() {
                 label="Show to Customer"
                 checked={field.value}
                 onChange={field.onChange}
-                color="#FF5A00"
+                color="brandOrange"
               />
             )}
           />
 
-          <div className="flex justify-end gap-2 mt-6">
+          <div className="admin-modal-footer">
             <Button variant="outline" onClick={closeModal} disabled={loading}>
               Cancel
             </Button>
-            <Button type="submit" loading={loading} color="#FF5A00">
+            <Button type="submit" loading={loading} color="brandOrange">
               {selectedIssue ? "Update" : "Create"}
             </Button>
           </div>
@@ -1129,7 +1115,7 @@ export default function IssuesPage() {
         <div className="space-y-6">
           {/* Resolution Details */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold custom-black-white-theme-switch-text border-b border-[var(--bg-general-light)] pb-2">
+            <h3 className="text-lg font-semibold custom-black-white-theme-switch-text border-b border-[var(--border-subtle)] pb-2">
               Resolution Details
             </h3>
             
@@ -1163,7 +1149,7 @@ export default function IssuesPage() {
                   className="pl-10"
                 />
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-[var(--text-faint)] mt-1">
                 Enter the amount required to resolve this issue (if any)
               </p>
             </div>
@@ -1171,8 +1157,8 @@ export default function IssuesPage() {
 
           {/* Payment Information - Only show if amount > 0 */}
           {resolutionAmount > 0 && (
-            <div className="space-y-4 border-t border-[var(--bg-general-light)] pt-6">
-              <h3 className="text-lg font-semibold custom-black-white-theme-switch-text border-b border-[var(--bg-general-light)] pb-2">
+            <div className="space-y-4 border-t border-[var(--border-subtle)] pt-6">
+              <h3 className="text-lg font-semibold custom-black-white-theme-switch-text border-b border-[var(--border-subtle)] pb-2">
                 Payment Information
               </h3>
 
@@ -1187,7 +1173,7 @@ export default function IssuesPage() {
                     .filter((pm) => pm.status)
                     .map((pm) => ({
                       value: pm._id.toString(),
-                      label: `${pm.type.replace("_", " ")}${pm.bankName ? ` - ${pm.bankName}` : ""}${pm.cryptocurrency ? ` - ${pm.cryptocurrency}` : ""}${pm.provider ? ` - ${pm.provider}` : ""} (Fee: ${pm.fee}%)`,
+                      label: `${humanize(pm.type)}${pm.bankName ? ` - ${pm.bankName}` : ""}${pm.cryptocurrency ? ` - ${pm.cryptocurrency}` : ""}${pm.provider ? ` - ${pm.provider}` : ""} (Fee: ${pm.fee}%)`,
                     }))}
                   value={selectedPaymentMethodId}
                   onChange={(val) => setSelectedPaymentMethodId(val || "")}
@@ -1199,14 +1185,14 @@ export default function IssuesPage() {
 
               {/* Payment Details Display with Copy Buttons */}
               {selectedPaymentMethod && (
-                <Card className="border border-[var(--bg-general-light)]" withBorder>
+                <Card className="border border-[var(--border-subtle)]" withBorder>
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[var(--bg-general-light)] pb-2">
+                    <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                       <h4 className="font-semibold custom-black-white-theme-switch-text">
                         Payment Details
                       </h4>
                       <Badge color="blue" variant="light" size="sm">
-                        {selectedPaymentMethod.type.replace("_", " ")}
+                        {humanize(selectedPaymentMethod.type)}
                       </Badge>
                     </div>
 
@@ -1425,23 +1411,23 @@ export default function IssuesPage() {
 
               {/* Amount Summary */}
               {selectedPaymentMethod && (
-                <Card className="border border-[var(--bg-general-light)] bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20" withBorder>
+                <Card className="border border-[var(--border-subtle)] bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20" withBorder>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Resolution Amount:</span>
+                      <span className="text-[13px] text-[var(--text-muted)]">Resolution Amount:</span>
                       <span className="font-semibold custom-black-white-theme-switch-text">
                         ${resolutionAmount.toFixed(2)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
+                      <span className="text-[13px] text-[var(--text-muted)]">
                         Payment Fee ({paymentFeePercent}%):
                       </span>
                       <span className="font-semibold custom-black-white-theme-switch-text">
                         ${paymentFeeAmount.toFixed(2)}
                       </span>
                     </div>
-                    <div className="border-t border-[var(--bg-general-light)] pt-2 mt-2">
+                    <div className="border-t border-[var(--border-subtle)] pt-2 mt-2">
                       <div className="flex items-center justify-between">
                         <span className="text-base font-semibold custom-black-white-theme-switch-text">
                           Total Amount:
@@ -1511,7 +1497,7 @@ export default function IssuesPage() {
                           <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                             <span className="font-semibold">Click to upload</span> or drag and drop
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="text-xs text-[var(--text-faint)]">
                             PNG, JPG, GIF up to 10MB
                           </p>
                         </div>
@@ -1524,7 +1510,7 @@ export default function IssuesPage() {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-xs text-[var(--text-faint)] mt-1">
                   Upload a screenshot or image showing proof of payment
                 </p>
               </div>
@@ -1532,7 +1518,7 @@ export default function IssuesPage() {
           )}
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-2 pt-4 border-t border-[var(--bg-general-light)]">
+          <div className="admin-modal-footer">
             <Button
               variant="outline"
               onClick={() => {
@@ -1554,7 +1540,7 @@ export default function IssuesPage() {
             <Button
               onClick={handleResolve}
               loading={loading || uploadingProof}
-              color="#FF5A00"
+              color="brandOrange"
               disabled={
                 !resolutionText.trim() ||
                 (resolutionAmount > 0 && (!selectedPaymentMethodId || !proofOfPaymentUrl))
@@ -1586,35 +1572,35 @@ export default function IssuesPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Type</p>
+                  <p className="admin-dt">Type</p>
                   <Badge color={(TYPE_COLORS[detailsIssue.type] || "gray") as any} variant="light">
-                    {detailsIssue.type.replaceAll("_", " ")}
+                    {humanize(detailsIssue.type)}
                   </Badge>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                  <p className="admin-dt">Status</p>
                   <Badge color={STATUS_COLORS[detailsIssue.status] as any} variant="light">
-                    {detailsIssue.status.replaceAll("_", " ")}
+                    {humanize(detailsIssue.status)}
                   </Badge>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Priority</p>
+                  <p className="admin-dt">Priority</p>
                   <Badge color={PRIORITY_COLORS[detailsIssue.priority] as any} variant="light">
-                    {detailsIssue.priority}
+                    {humanize(detailsIssue.priority)}
                   </Badge>
                 </div>
               </div>
 
-              <div className="border-t border-[var(--bg-general-light)] pt-4">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Description</p>
+              <div className="border-t border-[var(--border-subtle)] pt-4">
+                <p className="admin-dt">Description</p>
                 <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                   {detailsIssue.description}
                 </p>
               </div>
 
               {detailsIssue.resolution && (
-                <div className="border-t border-[var(--bg-general-light)] pt-4">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Resolution</p>
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  <p className="admin-dt">Resolution</p>
                   <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                     {detailsIssue.resolution}
                   </p>
@@ -1622,17 +1608,17 @@ export default function IssuesPage() {
               )}
 
               {detailsIssue.adminNotes && (
-                <div className="border-t border-[var(--bg-general-light)] pt-4">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Admin Notes</p>
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  <p className="admin-dt">Admin Notes</p>
                   <p className="custom-black-white-theme-switch-text whitespace-pre-wrap leading-relaxed">
                     {detailsIssue.adminNotes}
                   </p>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+              <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Parcel</p>
+                  <p className="admin-dt">Parcel</p>
                   {parcelId ? (
                     <Link
                       href={`/admin-dashboard/parcels?search=${encodeURIComponent(parcelSearchValue)}`}
@@ -1647,7 +1633,7 @@ export default function IssuesPage() {
                 </div>
 
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Reported</p>
+                  <p className="admin-dt">Reported</p>
                   <p className="custom-black-white-theme-switch-text">
                     {new Date(detailsIssue.reportedAt).toLocaleString()}
                   </p>
@@ -1656,7 +1642,7 @@ export default function IssuesPage() {
 
               {detailsIssue.resolvedAt && (
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Resolved</p>
+                  <p className="admin-dt">Resolved</p>
                   <p className="custom-black-white-theme-switch-text">
                     {new Date(detailsIssue.resolvedAt).toLocaleString()}
                   </p>

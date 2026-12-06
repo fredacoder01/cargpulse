@@ -80,50 +80,50 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             ref={dropdownRef}
         >
             {label && (
-                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                <label className="block text-[13px] font-medium mb-1 text-[var(--text-strong)]">
                     {label}
                 </label>
             )}
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full px-3 py-2 text-left custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md flex items-center justify-between hover:border-[var(--bg-general)] transition-colors min-h-[38px]"
+                className="w-full px-3 py-2 text-left bg-[var(--surface-card)] text-[var(--text-strong)] border border-[var(--border-strong)] rounded-lg flex items-center justify-between hover:border-[var(--text-faint)] transition-colors min-h-10"
             >
                 <div className="flex flex-wrap gap-1 flex-1">
                     {selectedOptions.length > 0 ? (
                         selectedOptions.map((opt) => (
                             <span
                                 key={opt.value}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[var(--bg-general-lighter)] text-[var(--bg-general)] rounded text-xs"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[var(--brand-navy-50)] text-[var(--brand-navy)] rounded-full text-[11px]"
                             >
                                 {opt.label}
                                 <button
                                     onClick={(e) => removeOption(opt.value, e)}
-                                    className="hover:text-red-500"
+                                    className="hover:text-[var(--accent-red)]"
                                 >
                                     <FaTimes size={10} />
                                 </button>
                             </span>
                         ))
                     ) : (
-                        <span className="text-gray-500">{placeholder}</span>
+                        <span className="text-[13px] text-[var(--text-faint)]">{placeholder}</span>
                     )}
                 </div>
                 <FaChevronDown
-                    className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    className={`text-[var(--text-faint)] transition-transform ${isOpen ? "rotate-180" : ""}`}
                     size={12}
                 />
             </button>
 
             {isOpen && (
-                <div className="absolute z-50 w-full mt-1 custom-black-white-theme-switch-bg border border-[var(--bg-general-light)] rounded-md shadow-lg">
+                <div className="absolute z-50 w-full mt-1.5 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-lg shadow-[0_12px_32px_-12px_rgba(26, 23, 21,0.25)]">
                     {searchable && (
                         <input
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search..."
-                            className="w-full px-3 py-2 border-b border-[var(--bg-general-light)] custom-black-white-theme-switch-bg custom-black-white-theme-switch-text focus:outline-none"
+                            className="w-full px-3 py-2 text-[13px] border-b border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-strong)] placeholder:text-[var(--text-faint)] focus:outline-none"
                             onClick={(e) => e.stopPropagation()}
                         />
                     )}
@@ -134,7 +134,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                                     onChange?.([]);
                                     setSearchTerm("");
                                 }}
-                                className="w-full px-3 py-2 text-left hover:bg-[var(--bg-general-lighter)] custom-black-white-theme-switch-text transition-colors"
+                                className="w-full px-3 py-2 text-left text-[13px] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] transition-colors"
                             >
                                 Clear all
                             </button>
@@ -145,10 +145,10 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                                 <button
                                     key={option.value}
                                     onClick={() => toggleOption(option.value)}
-                                    className={`w-full px-3 py-2 text-left hover:bg-[var(--bg-general-lighter)] transition-colors flex items-center gap-2 ${
+                                    className={`w-full px-3 py-2 text-left text-[13px] hover:bg-[var(--surface-muted)] transition-colors flex items-center gap-2 ${
                                         isSelected
-                                            ? "bg-[var(--bg-general-lighter)] text-[var(--bg-general)]"
-                                            : "custom-black-white-theme-switch-text"
+                                            ? "bg-[var(--brand-navy-50)] text-[var(--brand-navy)] font-medium"
+                                            : "text-[var(--text-strong)]"
                                     }`}
                                 >
                                     <input

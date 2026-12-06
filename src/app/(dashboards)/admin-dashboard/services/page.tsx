@@ -46,6 +46,8 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { MoreHorizontal } from "lucide-react";
+import { humanize } from "@/lib/utils/humanize";
 
 const ServiceSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -119,7 +121,7 @@ function ServiceIcon({
                 referrerPolicy="no-referrer"
                 onError={() => setFailed(true)}
                 className={[
-                    "shrink-0 rounded-md border border-[var(--bg-general-light)] bg-white/5 object-cover",
+                    "shrink-0 rounded-md border border-[var(--border-subtle)] bg-white/5 object-cover",
                     className,
                 ].join(" ")}
                 style={{ width: size, height: size }}
@@ -133,7 +135,7 @@ function ServiceIcon({
         <span
             aria-label={`${title} icon`}
             className={[
-                "inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--bg-general-light)] bg-white/5",
+                "inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-white/5",
                 className,
             ].join(" ")}
             style={{ width: size, height: size }}
@@ -332,7 +334,7 @@ export default function ServicesPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -372,7 +374,7 @@ export default function ServicesPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -385,7 +387,7 @@ export default function ServicesPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Category
                                 </label>
                                 <select
@@ -394,18 +396,18 @@ export default function ServicesPage() {
                                         setCategoryFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Categories</option>
                                     {categories.map((cat) => (
                                         <option key={cat} value={cat}>
-                                            {cat}
+                                            {humanize(cat)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -414,7 +416,7 @@ export default function ServicesPage() {
                                         setStatusFilter(e.target.value as any);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="active">Active</option>
@@ -518,9 +520,7 @@ export default function ServicesPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -530,12 +530,12 @@ export default function ServicesPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+                        <div className="mt-4 flex justify-end">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     )}
@@ -628,13 +628,13 @@ export default function ServicesPage() {
                                             {looksLikeImageUrl(watchedIcon || "") ? (
                                                 <ServiceIcon icon={watchedIcon || ""} title={watch("title") || "Service"} size={36} />
                                             ) : (
-                                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--bg-general-light)] bg-white/5 text-sm">
+                                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-white/5 text-sm">
                                                     —
                                                 </span>
                                             )}
                                         </div>
                                     </div>
-                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                    <p className="mt-1 text-xs text-[var(--text-faint)]">
                                         This will be displayed as an image in the table and details view.
                                     </p>
                                 </div>
@@ -646,7 +646,7 @@ export default function ServicesPage() {
                             control={control}
                             render={({ field }) => (
                                 <div>
-                                    <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                    <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                         Image URL
                                     </label>
                                     <div className="flex gap-2">
@@ -692,7 +692,7 @@ export default function ServicesPage() {
                                         <img
                                             src={field.value}
                                             alt="Preview"
-                                            className="mt-2 w-full h-32 object-cover rounded-md border border-[var(--bg-general-light)]"
+                                            className="mt-2 w-full h-32 object-cover rounded-md border border-[var(--border-subtle)]"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).style.display = "none";
                                             }}
@@ -719,14 +719,14 @@ export default function ServicesPage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                        <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                             Features (one per line)
                         </label>
                         <textarea
                             value={featuresInput}
                             onChange={(e) => setFeaturesInput(e.target.value)}
                             placeholder="Feature 1&#10;Feature 2&#10;Feature 3"
-                            className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                            className="admin-select"
                             rows={4}
                         />
                     </div>
@@ -798,18 +798,18 @@ export default function ServicesPage() {
                                         label="Active Status"
                                         checked={field.value}
                                         onChange={field.onChange}
-                                        color="#FF5A00"
+                                        color="brandOrange"
                                     />
                                 </div>
                             )}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedService ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -836,31 +836,31 @@ export default function ServicesPage() {
                                 <h3 className="text-xl font-semibold custom-black-white-theme-switch-text">
                                     {detailsService.title}
                                 </h3>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">/{detailsService.slug}</p>
+                                <p className="text-[13px] text-[var(--text-muted)]">/{detailsService.slug}</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Category</p>
+                                <p className="admin-dt">Category</p>
                                 <Badge variant="light">{detailsService.category}</Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge color={detailsService.isActive ? "green" : "gray"} variant="light">
                                     {detailsService.isActive ? "Active" : "Inactive"}
                                 </Badge>
                             </div>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Description</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Description</p>
                             <p className="custom-black-white-theme-switch-text">{detailsService.description}</p>
                         </div>
 
                         {detailsService.fullDescription && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Full Description</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Full Description</p>
                                 <p className="custom-black-white-theme-switch-text whitespace-pre-wrap">
                                     {detailsService.fullDescription}
                                 </p>
@@ -868,8 +868,8 @@ export default function ServicesPage() {
                         )}
 
                         {detailsService.features && detailsService.features.length > 0 && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Features</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Features</p>
                                 <ul className="list-disc list-inside space-y-1 custom-black-white-theme-switch-text">
                                     {detailsService.features.map((feature, idx) => (
                                         <li key={idx}>{feature}</li>
@@ -879,12 +879,12 @@ export default function ServicesPage() {
                         )}
 
                         {detailsService.pricing && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Pricing</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Pricing</p>
                                 <div className="grid grid-cols-3 gap-4">
                                     {detailsService.pricing.basePrice !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Base Price</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Base Price</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 ${detailsService.pricing.basePrice.toFixed(2)}
                                             </p>
@@ -892,7 +892,7 @@ export default function ServicesPage() {
                                     )}
                                     {detailsService.pricing.pricePerKg !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Per Kg</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Per Kg</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 ${detailsService.pricing.pricePerKg.toFixed(2)}
                                             </p>
@@ -900,7 +900,7 @@ export default function ServicesPage() {
                                     )}
                                     {detailsService.pricing.pricePerKm !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Per Km</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Per Km</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 ${detailsService.pricing.pricePerKm.toFixed(2)}
                                             </p>

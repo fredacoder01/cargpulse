@@ -12,6 +12,8 @@ interface Input1Props {
     register: any;
     showPassword?: boolean;
     setShowPassword?: React.Dispatch<React.SetStateAction<boolean>>;
+    /** Omit bottom margin on input (e.g. inline with a button in a row) */
+    dense?: boolean;
 }
 
 const Input1: React.FC<Input1Props> = ({
@@ -24,6 +26,7 @@ const Input1: React.FC<Input1Props> = ({
     register,
     showPassword,
     setShowPassword,
+    dense = false,
 }) => {
     const computedType =
         type === 'password' && typeof showPassword !== 'undefined'
@@ -31,8 +34,11 @@ const Input1: React.FC<Input1Props> = ({
             : type;
 
     return (
-        <div className="w-full custom-black-white-theme-switch-text">
-            <label htmlFor={id} className="block custom-black-white-theme-switch-text text-xs font-medium mb-1.5">
+        <div className="w-full">
+            <label
+                htmlFor={id}
+                className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]"
+            >
                 {label}
             </label>
 
@@ -42,33 +48,33 @@ const Input1: React.FC<Input1Props> = ({
                     id={id}
                     placeholder={placeholder}
                     {...register(id)}
-                    className={`mb-4 placeholder:text-[0.75rem] w-full test-base touch-manipulation p-2.5 pr-10 text-sm border rounded-lg custom-black-white-theme-switch-bg focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)] transition-colors duration-200 custom-black-white-theme-switch-text ${error ? 'border-red-500 focus:ring-red-500' : 'border-[var(--bg-general-light)]'
-                        } ${Icon ? 'pl-10' : 'pl-2.5'}`}
+                    className={`box-border h-10 w-full touch-manipulation rounded-lg border bg-[var(--surface-card)] px-3 pr-10 text-[13px] text-[var(--text-strong)] placeholder:text-[var(--text-faint)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-4 focus:ring-[var(--brand-navy)]/10 focus:border-[var(--brand-navy)] ${dense ? 'mb-0' : 'mb-4'} ${error ? 'border-[var(--accent-red)] focus:ring-[var(--accent-red)]/20 focus:border-[var(--accent-red)]' : 'border-[var(--border-strong)]'
+                        } ${Icon ? 'pl-10' : 'pl-3'}`}
                 />
 
                 {Icon && (
-                    <div className="absolute inset-y-0 left-0 grid place-items-center pl-3 mb-[3%] pointer-events-none">
-                        <Icon className="text-[var(--bg-general)] h-4 w-4 block" />
+                    <div className="pointer-events-none absolute bottom-0 left-0 top-0 flex items-center pl-3" style={error ? { bottom: '1rem' } : undefined}>
+                        <Icon className="block h-4 w-4 text-[var(--text-faint)]" />
                     </div>
                 )}
 
                 {typeof setShowPassword !== 'undefined' && (
                     <button
                         type="button"
-                        className="absolute inset-y-0 right-0 grid place-items-center pr-3 w-10 mb-[3%]"
+                        className="absolute right-0 top-0 grid h-10 w-10 place-items-center pr-3 text-[var(--text-muted)]"
                         onClick={() => setShowPassword(prev => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                         {showPassword ? (
-                            <AiOutlineEye className="text-[var(--bg-general)] h-4 w-4 block" />
+                            <AiOutlineEye className="block h-4 w-4" />
                         ) : (
-                            <AiOutlineEyeInvisible className="text-[var(--bg-general)] h-4 w-4 block" />
+                            <AiOutlineEyeInvisible className="block h-4 w-4" />
                         )}
                     </button>
                 )}
             </div>
 
-            {error && <span className="text-red-500 text-xs mt-1 block">{error}</span>}
+            {error && <span className="mt-1 block text-xs text-[var(--accent-red)]">{error}</span>}
         </div>
     );
 };

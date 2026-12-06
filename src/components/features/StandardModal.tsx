@@ -1,6 +1,5 @@
 import React from 'react';
-import { Modal, Group, Text } from '@mantine/core';
-import Logo from '../common/Logo';
+import { Modal } from '@mantine/core';
 
 interface StandardModalProps {
   opened: boolean;
@@ -18,15 +17,11 @@ const StandardModal: React.FC<StandardModalProps> = ({
   size = "lg"
 }) => {
   return (
-    <Modal 
-      opened={opened} 
-      onClose={onClose} 
-      title={
-        <Group gap="sm" align="center">
-          <Logo size="large" />
-          <Text fw={700} size="lg">{title}</Text>
-        </Group>
-      } 
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      radius="md"
+      title={<span className="text-[15px] font-semibold text-[var(--text-strong)]">{title}</span>}
       size={size as any}
       centered
     >

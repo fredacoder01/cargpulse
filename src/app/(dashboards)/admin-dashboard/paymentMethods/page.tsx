@@ -44,6 +44,8 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { MoreHorizontal } from "lucide-react";
+import { humanize } from "@/lib/utils/humanize";
 
 /**
  * IMPORTANT FIX:
@@ -404,7 +406,7 @@ export default function PaymentMethodsPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -439,7 +441,7 @@ export default function PaymentMethodsPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -452,32 +454,32 @@ export default function PaymentMethodsPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">Type</label>
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">Type</label>
                                 <select
                                     value={typeFilter}
                                     onChange={(e) => {
                                         setTypeFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Types</option>
                                     {Object.values(PaymentMethodType).map((type) => (
                                         <option key={type} value={type}>
-                                            {type.replace("_", " ")}
+                                            {humanize(type)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">Status</label>
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">Status</label>
                                 <select
                                     value={statusFilter}
                                     onChange={(e) => {
                                         setStatusFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="active">Active</option>
@@ -538,7 +540,7 @@ export default function PaymentMethodsPage() {
                                         </TableCell>
                                         <TableCell>
                                             <Badge color={TYPE_COLORS[pm.type] as any} variant="light" size="sm">
-                                                {pm.type.replace("_", " ")}
+                                                {humanize(pm.type)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="custom-black-white-theme-switch-text text-sm">
@@ -588,9 +590,7 @@ export default function PaymentMethodsPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -600,8 +600,8 @@ export default function PaymentMethodsPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
-                            <Pagination total={totalPages} value={currentPage} onChange={setCurrentPage} color="#FF5A00" />
+                        <div className="mt-4 flex justify-end">
+                            <Pagination total={totalPages} value={currentPage} onChange={setCurrentPage} color="brandOrange" />
                         </div>
                     )}
                 </>
@@ -619,15 +619,15 @@ export default function PaymentMethodsPage() {
             >
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">Type</label>
+                        <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">Type</label>
                         <select
                             value={selectedType || PaymentMethodType.BANK_ACCOUNT}
                             onChange={(e) => handleTypeChange(e.target.value as PaymentMethodType)}
-                            className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                            className="admin-select"
                         >
                             {Object.values(PaymentMethodType).map((type) => (
                                 <option key={type} value={type}>
-                                    {type.replace("_", " ")}
+                                    {humanize(type)}
                                 </option>
                             ))}
                         </select>
@@ -858,7 +858,7 @@ export default function PaymentMethodsPage() {
                                     label="Active Status"
                                     checked={!!field.value}
                                     onChange={field.onChange}
-                                    color="#FF5A00"
+                                    color="brandOrange"
                                 />
                             )}
                         />
@@ -870,17 +870,17 @@ export default function PaymentMethodsPage() {
                                     label="Set as Default"
                                     checked={!!field.value}
                                     onChange={field.onChange}
-                                    color="#FF5A00"
+                                    color="brandOrange"
                                 />
                             )}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedPaymentMethod ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -901,13 +901,13 @@ export default function PaymentMethodsPage() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Type</p>
+                                <p className="admin-dt">Type</p>
                                 <Badge color={TYPE_COLORS[detailsPaymentMethod.type] as any} variant="light">
-                                    {detailsPaymentMethod.type.replace("_", " ")}
+                                    {humanize(detailsPaymentMethod.type)}
                                 </Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge color={detailsPaymentMethod.status ? "green" : "gray"} variant="light">
                                     {detailsPaymentMethod.status ? "Active" : "Inactive"}
                                 </Badge>
@@ -918,19 +918,19 @@ export default function PaymentMethodsPage() {
                             <>
                                 {detailsPaymentMethod.cryptocurrency && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Cryptocurrency</p>
+                                        <p className="admin-dt">Cryptocurrency</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.cryptocurrency}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.network && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Network</p>
+                                        <p className="admin-dt">Network</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.network}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.walletAddress && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Wallet Address</p>
+                                        <p className="admin-dt">Wallet Address</p>
                                         <p className="custom-black-white-theme-switch-text font-mono text-sm">
                                             {detailsPaymentMethod.walletAddress}
                                         </p>
@@ -943,19 +943,19 @@ export default function PaymentMethodsPage() {
                             <>
                                 {detailsPaymentMethod.bankName && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Bank Name</p>
+                                        <p className="admin-dt">Bank Name</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.bankName}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.accountName && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Account Name</p>
+                                        <p className="admin-dt">Account Name</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.accountName}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.accountNumber && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Account Number</p>
+                                        <p className="admin-dt">Account Number</p>
                                         <p className="custom-black-white-theme-switch-text font-mono">{detailsPaymentMethod.accountNumber}</p>
                                     </div>
                                 )}
@@ -966,34 +966,34 @@ export default function PaymentMethodsPage() {
                             <>
                                 {detailsPaymentMethod.provider && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Provider</p>
+                                        <p className="admin-dt">Provider</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.provider}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.handle && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Handle/Phone</p>
+                                        <p className="admin-dt">Handle/Phone</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.handle}</p>
                                     </div>
                                 )}
                                 {detailsPaymentMethod.email && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Email</p>
+                                        <p className="admin-dt">Email</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.email}</p>
                                     </div>
                                 )}
                             </>
                         )}
 
-                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                        <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Fee</p>
+                                <p className="admin-dt">Fee</p>
                                 <p className="custom-black-white-theme-switch-text font-semibold">
                                     ${detailsPaymentMethod.fee.toFixed(2)}
                                 </p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Processing Time</p>
+                                <p className="admin-dt">Processing Time</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsPaymentMethod.processingTime}</p>
                             </div>
                         </div>

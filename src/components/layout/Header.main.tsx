@@ -1,187 +1,176 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CiMenuFries } from "react-icons/ci";
-import { FiX } from "react-icons/fi";
-import { Button } from "@mantine/core";
-import ThemeSwitcher from "../features/ThemeSwitcher";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowRight, Menu, PackageSearch, X } from "lucide-react";
 import Logo from "../common/Logo";
+import { buttonClass } from "../site/ui";
+import {
+  SITE_EMAIL,
+  SITE_PHONE_DISPLAY,
+  SITE_PHONE_HREF,
+} from "@/lib/site-content";
+
+const navItems = [
+  { label: "Services", href: "/services" },
+  { label: "How it works", href: "/#process" },
+  { label: "Projects", href: "/projects" },
+  { label: "About", href: "/#about" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Contact", href: "/contact" },
+];
 
 const Header: React.FC = () => {
-    const [menuOpen, setMenuOpen] = useState<boolean>(false);
-    const [scrolled, setScrolled] = useState<boolean>(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-    const [active, setActive] = useState('');
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            setActive(window.location.pathname);
-        }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 30);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    const toggleMenu = () => {
-        setMenuOpen(!menuOpen);
+  // Close the mobile menu on navigation and lock body scroll while it is open.
+  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
     };
+  }, [menuOpen]);
 
-    const handleOutsideClick = (event: MouseEvent) => {
-        if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-            setMenuOpen(false);
-        }
-    };
+  const isActive = (href: string) =>
+    !href.includes("#") &&
+    (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
-    useEffect(() => {
-        if (menuOpen) {
-            document.addEventListener("mousedown", handleOutsideClick);
-        } else {
-            document.removeEventListener("mousedown", handleOutsideClick);
-        }
-        return () => {
-            document.removeEventListener("mousedown", handleOutsideClick);
-        };
-    }, [menuOpen]);
+  return (
+    <>
+    <header
+      className={`sticky top-0 z-[100] w-full border-b transition-colors duration-300 ${
+        scrolled || menuOpen
+          ? "border-line bg-white/90 backdrop-blur-md"
+          : "border-transparent bg-white"
+      }`}
+    >
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <Link
+          href="/"
+          aria-label="Cargo Pulse home"
+          className="shrink-0"
+        >
+          <Logo tone="onLight" asLink={false} className="h-11 sm:h-12" />
+        </Link>
 
-    const navItems = [
-        { label: "Home", href: "/" },
-        { label: "About", href: "#about" },
-        { label: "Services", href: "/services" },
-        { label: "Portfolio", href: "#portfolio" },
-        { label: "Contact", href: "/contact" },
-    ];
-
-    return (
-        <>
-            <div className={`sticky top-0 custom-black-white-theme-switch-bg z-[100] transition-all duration-300 ${scrolled ? 'shadow-md backdrop-blur-sm bg-opacity-95' : ''}`}>
-                {/* Support Email Banner */}
-                <div
-                    className="w-full py-2 px-4 text-center text-xs sm:text-sm font-medium"
-                    style={{
-                        background: "linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.08) 100%)",
-                        borderBottom: "1px solid rgba(59, 130, 246, 0.2)",
-                    }}
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`rounded-full px-3.5 py-2 text-[15px] transition-colors ${
+                    isActive(item.href)
+                      ? "font-medium text-ink"
+                      : "text-mute hover:bg-canvas hover:text-ink"
+                  }`}
                 >
-                    <p className="custom-black-white-theme-switch-text">
-                        Need help? Contact Support:{" "}
-                        <a
-                            href="mailto:support@clearrocktrust.com"
-                            className="font-bold text-[var(--bg-general)] hover:underline"
-                        >
-                            support@cargopulselogistics.com
-                        </a>
-                    </p>
-                </div>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-                <nav className="auto-container min-h-16 md:min-h-18 custom-side-padding center-margin flex justify-between items-center">
-                    <div className="flex items-center space-x-10">
-                        <Logo size="large" />
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/tracking"
+            className={buttonClass(
+              "ghost",
+              "md",
+              pathname === "/tracking" ? "bg-canvas" : "",
+            )}
+          >
+            <PackageSearch className="h-4 w-4" aria-hidden />
+            Track
+          </Link>
+          <Link href="/contact" className={buttonClass("primary", "md")}>
+            Get a quote
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
 
-                        <div className="hidden lg:flex items-center space-x-0">
-                            {navItems.map((item, index) => (
-                                <Link
-                                    key={index}
-                                    href={item.href}
-                                    onClick={() => setActive(item.href)}
-                                    className={`relative text-sm font-medium transition-all duration-300 ease-in-out py-4 px-5 group ${active === item.href
-                                        ? "text-[var(--bg-general)]"
-                                        : "custom-black-white-theme-switch-text hover:text-[var(--bg-general)]"
-                                        }`}
-                                >
-                                    {item.label}
-                                    <span className={`absolute bottom-3 left-5 right-5 h-0.5 bg-[var(--bg-general)] transform origin-center transition-transform duration-300 ${active === item.href ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                                        }`}></span>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-canvas lg:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+    </header>
 
-                    <div className="hidden md:flex gap-3 items-center">
-                        <ThemeSwitcher />
-                        <Link href="/tracking">
-                            <Button
-                                color='#FF5A00'
-                                size="sm"
-                                className="font-semibold text-white hover:shadow-md transition-all duration-300 hover:scale-105"
-                            >
-                                TRACKING
-                            </Button>
-                        </Link>
-                    </div>
-
-                    {/* Mobile Menu Button */}
-                    <div className="md:hidden">
-                        <button
-                            onClick={toggleMenu}
-                            className="p-2 rounded-lg custom-black-white-theme-switch-text hover:bg-[var(--bg-general-lighter)] transition-colors duration-300"
-                        >
-                            {menuOpen ? <FiX size={20} /> : <CiMenuFries size={20} />}
-                        </button>
-                    </div>
-                </nav>
-            </div>
-
-            {/* Mobile Menu */}
-            <div
-                ref={menuRef}
-                className={`fixed top-0 z-[100] left-0 w-[85vw] max-w-80 h-full custom-black-white-theme-switch-bg p-4 sm:p-6 transition-transform duration-300 ease-in-out transform shadow-xl backdrop-blur-lg ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
+      {/* Mobile menu — rendered outside <header>: the header's backdrop-blur
+          (backdrop-filter) would otherwise become the containing block for
+          this fixed element and collapse it to zero height. */}
+      <div
+        id="mobile-menu"
+        className={`fixed inset-x-0 bottom-0 top-[72px] z-[99] overflow-y-auto bg-white transition-[opacity,visibility] duration-200 lg:hidden ${
+          menuOpen ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      >
+        <nav
+          aria-label="Mobile"
+          className="flex min-h-full flex-col px-5 pb-8 pt-4 sm:px-8"
+        >
+          <ul className="divide-y divide-line border-b border-line">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between py-4 text-xl font-medium tracking-tight text-ink"
+                >
+                  {item.label}
+                  <ArrowRight className="h-5 w-5 text-faint" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 grid gap-3">
+            <Link
+              href="/contact"
+              onClick={() => setMenuOpen(false)}
+              className={buttonClass("primary", "lg")}
             >
-                <div className="flex justify-between items-center mb-8 pb-4 border-b border-[var(--bg-general-light)]">
-                    <Logo size="medium" />
-                    <button
-                        onClick={toggleMenu}
-                        className="p-2 rounded-lg custom-black-white-theme-switch-text hover:bg-[var(--bg-general-lighter)]"
-                    >
-                        <FiX size={20} />
-                    </button>
-                </div>
-
-                <div className="space-y-1">
-                    {navItems.map((item, index) => (
-                        <a
-                            key={index}
-                            href={item.href}
-                            onClick={() => {
-                                setActive(item.href);
-                                toggleMenu();
-                            }}
-                            className={`block py-3 px-4 text-sm font-medium transition-all duration-300 rounded-lg ${active === item.href
-                                ? "text-[var(--bg-general)] bg-[var(--bg-general-lighter)]"
-                                : "custom-black-white-theme-switch-text hover:text-[var(--bg-general)] hover:bg-[var(--bg-general-lighter)]"
-                                }`}
-                        >
-                            {item.label}
-                        </a>
-                    ))}
-                </div>
-
-                <div className="absolute bottom-6 left-6 right-6 space-y-3">
-                    <Link
-                        href="/tracking"
-                        className="block w-full"
-                        onClick={toggleMenu}
-                    >
-                        <Button
-                            color='#FF5A00'
-                            fullWidth
-                            size="sm"
-                            className="font-semibold text-white"
-                        >
-                            TRACKING
-                        </Button>
-                    </Link>
-                    <div className="flex justify-center">
-                        <ThemeSwitcher />
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+              Get a quote
+            </Link>
+            <Link
+              href="/tracking"
+              onClick={() => setMenuOpen(false)}
+              className={buttonClass("secondary", "lg")}
+            >
+              <PackageSearch className="h-4 w-4" aria-hidden />
+              Track a shipment
+            </Link>
+          </div>
+          <div className="mt-auto space-y-1 pt-10 text-sm text-mute">
+            <a href={`mailto:${SITE_EMAIL}`} className="block hover:text-ink">
+              {SITE_EMAIL}
+            </a>
+            <a href={SITE_PHONE_HREF} className="block hover:text-ink">
+              {SITE_PHONE_DISPLAY}
+            </a>
+          </div>
+        </nav>
+      </div>
+    </>
+  );
 };
 
 export default Header;

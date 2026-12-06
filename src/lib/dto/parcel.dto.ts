@@ -86,6 +86,7 @@ export class CreateParcelDto {
 }
 
 export class UpdateParcelDto {
+    trackingId?: string;
     sender?: Partial<CreateParcelDto['sender']>;
     receiver?: Partial<CreateParcelDto['receiver']>;
     description?: string;
@@ -102,6 +103,7 @@ export class UpdateParcelDto {
     fromLocation?: string;
     toLocation?: string;
     currentStatus?: ShipmentStatus;
+    progress?: number | null;
 
     // Payment and Pricing fields
     pricingId?: string;
@@ -120,6 +122,7 @@ export class UpdateParcelDto {
     totalAmount?: number;
 
     static validationSchema = Joi.object({
+        trackingId: Joi.string().trim().min(3).optional(),
         sender: Joi.object({
             name: Joi.string().optional(),
             email: Joi.string().email().optional(),
@@ -151,6 +154,7 @@ export class UpdateParcelDto {
         fromLocation: Joi.string().optional(),
         toLocation: Joi.string().optional(),
         currentStatus: Joi.string().valid(...Object.values(ShipmentStatus)).optional(),
+        progress: Joi.number().integer().min(0).max(100).allow(null).optional(),
         // Payment and Pricing fields
         pricingId: Joi.string().allow('', null).optional(),
         calculatedPrice: Joi.number().min(0).allow(null).optional(),

@@ -43,9 +43,9 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     return (
         <div className={className}>
             {label && (
-                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                <label className="block text-[13px] font-medium mb-1 text-[var(--text-strong)]">
                     {label}
-                    {required && <span className="text-red-500 ml-1">*</span>}
+                    {required && <span className="text-[var(--accent-red)] ml-1">*</span>}
                 </label>
             )}
             <input
@@ -56,11 +56,11 @@ export const NumberInput: React.FC<NumberInputProps> = ({
                 min={min}
                 max={max}
                 step={step}
-                className={`w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)] ${
-                    error ? "border-red-500 focus:ring-red-500" : "border-[var(--bg-general-light)]"
+                className={`h-10 w-full rounded-lg border bg-[var(--surface-card)] px-3 text-[13px] text-[var(--text-strong)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-4 focus:ring-[var(--brand-navy)]/10 focus:border-[var(--brand-navy)] ${
+                    error ? "border-[var(--accent-red)] focus:ring-[var(--accent-red)]/20 focus:border-[var(--accent-red)]" : "border-[var(--border-strong)] hover:border-[var(--text-faint)]/60 shadow-[0_1px_1px_rgba(26, 23, 21,0.03)]"
                 }`}
             />
-            {error && <span className="text-red-500 text-xs mt-1 block">{error}</span>}
+            {error && <span className="text-[var(--accent-red)] text-xs mt-1 block">{error}</span>}
         </div>
     );
 };

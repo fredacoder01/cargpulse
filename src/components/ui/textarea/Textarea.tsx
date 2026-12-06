@@ -45,10 +45,10 @@ export const Textarea: React.FC<TextareaProps> = ({
             {label ? (
                 <label
                     htmlFor={textareaId}
-                    className="mb-1.5 block text-sm font-medium custom-black-white-theme-switch-text"
+                    className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]"
                 >
                     {label}
-                    {required ? <span className="ml-1 text-red-500">*</span> : null}
+                    {required ? <span className="ml-1 text-[var(--accent-red)]">*</span> : null}
                 </label>
             ) : null}
 
@@ -64,25 +64,24 @@ export const Textarea: React.FC<TextareaProps> = ({
                 aria-invalid={error ? "true" : "false"}
                 aria-describedby={describedBy}
                 className={[
-                    "w-full rounded-xl border px-4 py-3 text-sm transition-all duration-200",
-                    "custom-black-white-theme-switch-text placeholder:text-slate-400", 
-                    // "dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500",
-                    "focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]/20 focus:border-[var(--bg-general)]",
+                    "w-full rounded-lg border px-3 py-2.5 text-[13px] transition-all duration-200",
+                    "bg-[var(--surface-card)] text-[var(--text-strong)] placeholder:text-[var(--text-faint)]",
+                    "focus:outline-none focus:ring-2 focus:ring-4 focus:ring-[var(--brand-navy)]/10 focus:border-[var(--brand-navy)]",
                     "resize-y",
-                    disabled ? "opacity-60 cursor-not-allowed" : "",
+                    disabled ? "opacity-60 cursor-not-allowed bg-[var(--surface-muted)]" : "",
                     error
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-                        : "border-[var(--bg-general)]/20 hover:[var(--bg-general)]/20 ",
+                        ? "border-[var(--accent-red)] focus:border-[var(--accent-red)] focus:ring-[var(--accent-red)]/20"
+                        : "border-[var(--border-strong)] hover:border-[var(--text-faint)]/60 shadow-[0_1px_1px_rgba(26, 23, 21,0.03)]",
                 ].join(" ")}
                 {...rest}
             />
 
             {error ? (
-                <p id={`${textareaId}-error`} className="mt-1.5 text-sm text-red-600 dark:text-red-400" role="alert">
+                <p id={`${textareaId}-error`} className="mt-1 text-xs text-[var(--accent-red)]" role="alert">
                     {error}
                 </p>
             ) : helperText ? (
-                <p id={`${textareaId}-helper`} className="mt-1.5 text-xs custom-black-white-theme-switch-text">
+                <p id={`${textareaId}-helper`} className="mt-1 text-xs text-[var(--text-muted)]">
                     {helperText}
                 </p>
             ) : null}

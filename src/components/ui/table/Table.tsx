@@ -91,8 +91,8 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
             <div
                 className={cn(
                     "overflow-x-auto custom-scrollbar",
-                    "rounded-2xl border border-[var(--bg-general-lighter)]",
-                    "bg-transparent",
+                    "rounded-xl border border-[var(--border-subtle)]",
+                    "bg-[var(--surface-card)]",
                     containerClassName
                 )}
             >
@@ -133,10 +133,9 @@ export const TableHead = React.forwardRef<HTMLTableSectionElement, TableHeadProp
             <thead
                 ref={ref}
                 className={cn(
-                    // Uses your CSS variables so it looks good in light/dark automatically
-                    "bg-[var(--bg-general-light)]/60",
-                    "border-b border-[var(--bg-general-lighter)]",
-                    sticky ? "sticky top-0 z-10 backdrop-blur" : "",
+                    "bg-[var(--surface-card)]",
+                    "border-b border-[var(--border-subtle)]",
+                    sticky ? "sticky top-0 z-10" : "",
                     className
                 )}
             >
@@ -153,7 +152,7 @@ export const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProp
             <tbody
                 ref={ref}
                 className={cn(
-                    "divide-y divide-[var(--bg-general-lighter)]",
+                    "divide-y divide-[var(--border-subtle)]",
                     className
                 )}
             >
@@ -198,15 +197,15 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
                 aria-disabled={disabled || undefined}
                 className={cn(
                     "transition-colors duration-150",
-                    "border-b border-[var(--bg-general-lighter)]",
+                    "border-b border-[var(--border-subtle)]",
                     // Row padding is applied on cells; keep row clean
                     clickable ? "cursor-pointer" : "",
                     disabled ? "opacity-60 cursor-not-allowed" : "",
-                    selected ? "bg-[var(--bg-general-light)]/60" : "",
+                    selected ? "bg-[var(--brand-navy-50)]" : "",
                     // Hover styles controlled by data-hover on table, but safe default here too
-                    !disabled && "hover:bg-[var(--bg-general-light)]/40",
+                    !disabled && "hover:bg-[var(--surface-muted)]",
                     // Focus ring for keyboard navigation when row is clickable
-                    clickable ? "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A00]/40" : "",
+                    clickable ? "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]/40" : "",
                     className
                 )}
             >
@@ -224,10 +223,10 @@ export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
                 ref={ref}
                 colSpan={colSpan}
                 className={cn(
-                    "px-4 py-3.5",
+                    "px-4 py-3",
                     "align-middle",
-                    "text-sm",
-                    "custom-black-white-theme-switch-text",
+                    "text-[13px]",
+                    "text-[var(--text-strong)]",
                     "break-words",
                     className
                 )}
@@ -246,9 +245,9 @@ export const TableHeader = React.forwardRef<HTMLTableCellElement, TableHeaderPro
                 ref={ref}
                 colSpan={colSpan}
                 className={cn(
-                    "px-4 py-3.5",
-                    "text-xs font-semibold uppercase tracking-wider",
-                    "custom-black-white-theme-switch-text",
+                    "px-4 py-3",
+                    "text-[12px] font-medium",
+                    "text-[var(--text-muted)]",
                     "whitespace-nowrap",
                     align === "center" ? "text-center" : align === "right" ? "text-right" : "text-left",
                     className

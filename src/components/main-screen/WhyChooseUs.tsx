@@ -1,107 +1,93 @@
 "use client";
 
 import React from "react";
-import { MdOutlinePublic, MdSupportAgent, MdSecurity, MdLocalShipping } from "react-icons/md";
-import SlideFadeContainer from '../features/SlideFadeContainer';
+import { Globe, Headphones, Shield, Timer } from "lucide-react";
+import {
+  Container,
+  GridBackdrop,
+  IconTile,
+  Reveal,
+  Section,
+  SectionHeading,
+} from "../site/ui";
 
-const WhyChooseUs: React.FC = () => {
-    const features = [
-        {
-            icon: <MdOutlinePublic size={32} />,
-            title: "Global Network",
-            description: "With our global network, we can reach the most remote corners of the globe with reliable and efficient logistics solutions."
-        },
-        {
-            icon: <MdSupportAgent size={32} />,
-            title: "24/7 Hours Support",
-            description: "We believe that exceptional customer support is the cornerstone of our service, available round the clock for your needs."
-        },
-        {
-            icon: <MdSecurity size={32} />,
-            title: "Secure & Reliable",
-            description: "Your shipments are protected with state-of-the-art security measures and real-time tracking systems."
-        },
-        {
-            icon: <MdLocalShipping size={32} />,
-            title: "Fast Delivery",
-            description: "Optimized routes and efficient processes ensure your goods reach their destination faster than ever."
-        }
-    ];
+const features = [
+  {
+    icon: Globe,
+    title: "Multimodal coverage",
+    description:
+      "Ocean, air, road and rail stitched into one plan, so you are not juggling multiple forwarders per lane.",
+  },
+  {
+    icon: Headphones,
+    title: "A real operations desk",
+    description:
+      "Dedicated coordinators for exceptions: rollovers, customs queries, and rebooking when schedules shift.",
+  },
+  {
+    icon: Shield,
+    title: "Compliance first",
+    description:
+      "Documentation, HS classification support, and insurance options aligned to commodity and country rules.",
+  },
+  {
+    icon: Timer,
+    title: "Predictable transit",
+    description:
+      "Carrier performance tracking and milestone reporting keep finance and warehouse teams aligned on ETA.",
+  },
+];
 
-    return (
-        <section className="relative py-20 lg:py-28 bg-white dark:bg-gray-900 overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-5">
-                <div className="absolute inset-0 bg-[radial-gradient(var(--bg-general)_1px,transparent_1px)] [background-size:16px_16px]"></div>
+const stats = [
+  { value: "85+", label: "Countries & territories served" },
+  { value: "12k+", label: "TEU ocean volume per year" },
+  { value: "96%", label: "On-time milestone hit rate" },
+  { value: "4.2k+", label: "Road & intermodal legs per year" },
+];
+
+const WhyChooseUs: React.FC = () => (
+  <Section tone="dark" id="why" className="relative overflow-hidden">
+    <GridBackdrop onDark />
+    <Container className="relative">
+      <SectionHeading
+        onDark
+        eyebrow="Why Cargo Pulse"
+        title="Built for importers, exporters and project shippers."
+        description="International freight is a coordination problem. We invest in experienced operators, clear processes and tools your team can audit, so cargo keeps moving when schedules change."
+      />
+
+      <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map((f, i) => (
+          <Reveal key={f.title} delay={i * 0.06} className="h-full">
+            <div className="h-full bg-charcoal-950 p-8">
+              <IconTile icon={f.icon} tone="dark" />
+              <h3 className="mt-8 text-lg font-semibold tracking-tight text-white">
+                {f.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/55">
+                {f.description}
+              </p>
             </div>
+          </Reveal>
+        ))}
+      </div>
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
-                    <SlideFadeContainer direction="top" delay={0.1}>
-                        <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                            Why Choose Us
-                        </h2>
-                    </SlideFadeContainer>
-
-                    <SlideFadeContainer direction="top" delay={0.2}>
-                        <h3 className="text-xl lg:text-2xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                            Empowering Your Business Potential
-                        </h3>
-                    </SlideFadeContainer>
-
-                    <SlideFadeContainer direction="top" delay={0.3}>
-                        <p className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto mt-4 text-lg">
-                            We understand that selecting the right logistics partner is crucial for the success of your business.
-                        </p>
-                    </SlideFadeContainer>
-                </div>
-
-                {/* Features Grid */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                    {features.map((feature, index) => (
-                        <SlideFadeContainer
-                            key={index}
-                            direction="bottom"
-                            delay={0.2 + index * 0.1}
-                        >
-                            <div className="group p-6 bg-gray-50 dark:bg-gray-800 rounded-2xl hover:bg-white dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:border-[var(--bg-general-light)] hover:shadow-xl transition-all duration-500 hover:scale-105">
-                                {/* Icon */}
-                                <div className="flex items-center justify-center w-16 h-16 bg-[var(--bg-general-lighter)] text-[var(--bg-general)] rounded-xl mb-6 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
-                                    {feature.icon}
-                                </div>
-
-                                {/* Content */}
-                                <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-[var(--bg-general)] transition-colors duration-300">
-                                    {feature.title}
-                                </h4>
-
-                                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                                    {feature.description}
-                                </p>
-
-                                {/* Hover Indicator */}
-                                <div className="w-0 group-hover:w-12 h-0.5 bg-[var(--bg-general)] mt-4 transition-all duration-300"></div>
-                            </div>
-                        </SlideFadeContainer>
-                    ))}
-                </div>
-
-                {/* Bottom CTA */}
-                <SlideFadeContainer direction="bottom" delay={0.6}>
-                    <div className="text-center mt-16">
-                        <div className="inline-flex items-center gap-4 bg-gray-100 dark:bg-gray-800 px-6 py-4 rounded-2xl">
-                            <div className="flex items-center gap-3">
-                                <div className="w-3 h-3 bg-[var(--bg-general)] rounded-full animate-pulse"></div>
-                                <span className="text-gray-700 dark:text-gray-300 font-medium">
-                                    Trusted by 5000+ companies worldwide
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </SlideFadeContainer>
-            </div>
-        </section>
-    );
-};
+      <dl className="mt-16 grid grid-cols-2 gap-y-10 border-t border-white/10 pt-12 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="flex flex-col-reverse pr-6">
+            <dt className="mt-3 text-sm text-white/50">{s.label}</dt>
+            <dd className="text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+              {s.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-10 text-xs text-white/35">
+        Representative program volumes; actual figures vary by lane and contract
+        year.
+      </p>
+    </Container>
+  </Section>
+);
 
 export default WhyChooseUs;

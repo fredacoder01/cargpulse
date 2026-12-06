@@ -15,10 +15,12 @@ export const Switch: React.FC<SwitchProps> = ({
     label,
     checked,
     onChange,
-    color = "#FF5A00",
+    color: colorProp = "var(--brand-primary)",
     className = "",
     disabled = false,
 }) => {
+    // Accept Mantine-style color names used across the admin (e.g. "brandOrange").
+    const color = /^(brandOrange|brandPurple)$/.test(colorProp) ? "var(--brand-navy)" : colorProp;
     return (
         <label className={`flex items-center gap-2 cursor-pointer ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}>
             <div className="relative inline-flex items-center">
@@ -30,20 +32,16 @@ export const Switch: React.FC<SwitchProps> = ({
                     className="sr-only"
                 />
                 <div
-                    className={`w-11 h-6 rounded-full transition-colors ${
-                        checked ? "" : "bg-gray-300 dark:bg-gray-600"
-                    }`}
+                    className={`h-5 w-9 rounded-full transition-colors ${checked ? "" : "bg-[var(--border-strong)]"}`}
                     style={checked ? { backgroundColor: color } : undefined}
                 >
                     <div
-                        className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
-                            checked ? "translate-x-5" : ""
-                        }`}
+                        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${checked ? "translate-x-4" : ""}`}
                     />
                 </div>
             </div>
             {label && (
-                <span className="text-sm custom-black-white-theme-switch-text">{label}</span>
+                <span className="text-[13px] text-[var(--text-strong)]">{label}</span>
             )}
         </label>
     );

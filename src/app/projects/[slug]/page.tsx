@@ -1,14 +1,12 @@
 "use client";
 
-import Layout1 from '@/components/layout/Layout1';
-import { api } from '@/api/axios';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import { MdArrowBack, MdLocationOn, MdBusiness } from 'react-icons/md';
-import { Skeleton } from '@/components/ui/skeleton/Skeleton';
-import { Button } from '@/components/ui/button/Button';
-import Image from 'next/image';
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, Building2, Check, MapPin, Sparkles } from "lucide-react";
+import Layout1 from "@/components/layout/Layout1";
+import { api } from "@/api/axios";
+import { ButtonLink, Container, PageHero, Reveal, Section } from "@/components/site/ui";
 
 type Project = {
     _id: string;
@@ -32,29 +30,22 @@ export default function ProjectDetailPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchProject = async () => {
-            try {
-                const res = await api.get(`/project/slug/${slug}`);
-                setProject(res.data.project);
-            } catch (error) {
-                console.error('Failed to load project');
-            } finally {
-                setLoading(false);
-            }
-        };
-        if (slug) fetchProject();
+        if (!slug) return;
+        api.get(`/project/slug/${slug}`)
+            .then((res) => setProject(res.data?.project ?? null))
+            .catch(() => setProject(null))
+            .finally(() => setLoading(false));
     }, [slug]);
 
     if (loading) {
         return (
             <Layout1>
-                <div className="min-h-screen custom-black-white-theme-switch-bg section-spacing">
-                    <div className="page-container">
-                        <Skeleton height={40} width={200} className="mb-8" />
-                        <Skeleton height={400} className="mb-8 rounded-2xl" />
-                        <Skeleton height={60} className="mb-6" />
-                        <Skeleton height={200} className="mb-8" />
-                    </div>
+                <div className="border-b border-line bg-canvas">
+                    <Container className="animate-pulse py-24">
+                        <div className="h-4 w-40 rounded bg-line" />
+                        <div className="mt-8 h-12 w-2/3 rounded bg-line" />
+                        <div className="mt-6 h-5 w-1/2 rounded bg-line" />
+                    </Container>
                 </div>
             </Layout1>
         );
@@ -63,222 +54,132 @@ export default function ProjectDetailPage() {
     if (!project) {
         return (
             <Layout1>
-                <div className="min-h-screen custom-black-white-theme-switch-bg section-spacing">
-                    <div className="page-container text-center">
-                        <div className="max-w-md mx-auto py-12">
-                            <div className="w-24 h-24 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <MdArrowBack size={40} className="text-gray-400" />
-                            </div>
-                            <h1 className="text-3xl font-bold custom-black-white-theme-switch-text mb-4">
-                                Project Not Found
-                            </h1>
-                            <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
-                                The project you're looking for doesn't exist or has been removed.
-                            </p>
-                            <Link href="/projects" className="inline-block">
-                                <Button
-                                    leftSection={<MdArrowBack />}
-                                    color="#FF5A00"
-                                    size="lg"
-                                >
-                                    Back to Projects
-                                </Button>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                <PageHero
+                    crumbs={[{ label: "Projects", href: "/projects" }, { label: "Not found" }]}
+                    title="Project not found."
+                    description="The project you're looking for doesn't exist or has been removed."
+                    actions={
+                        <ButtonLink href="/projects" variant="dark" size="lg">
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Back to projects
+                        </ButtonLink>
+                    }
+                />
             </Layout1>
         );
     }
 
+    const facts = [
+        { icon: Sparkles, label: "Category", value: project.category },
+        project.client ? { icon: Building2, label: "Client", value: project.client } : null,
+        project.location ? { icon: MapPin, label: "Location", value: project.location } : null,
+    ].filter(Boolean) as { icon: typeof MapPin; label: string; value: string }[];
+
     return (
         <Layout1>
-            <div className="min-h-screen custom-black-white-theme-switch-bg">
-                {/* Hero Section */}
-                <section className="relative py-16 lg:py-24 overflow-hidden bg-gradient-to-br from-[var(--bg-general-lighter)] to-orange-50 dark:from-gray-800 dark:to-gray-900">
-                    <div className="page-container">
-                        <Link href="/projects" className="inline-block mb-8">
-                            <Button
-                                variant="subtle"
-                                leftSection={<MdArrowBack />}
-                            >
-                                Back to Projects
-                            </Button>
-                        </Link>
-
-                        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <PageHero
+                crumbs={[{ label: "Projects", href: "/projects" }, { label: project.title }]}
+                eyebrow="Case study"
+                title={project.title}
+                description={project.description}
+            >
+                <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+                    {facts.map(({ icon: Icon, label, value }) => (
+                        <div key={label} className="flex items-center gap-3">
+                            <Icon className="h-5 w-5 text-charcoal-600" strokeWidth={1.75} aria-hidden />
                             <div>
-                                <div className="inline-block px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full border border-[var(--bg-general)]/20 mb-6">
-                                    <span className="text-sm font-semibold text-[var(--bg-general)]">{project.category}</span>
-                                </div>
-                                <h1 className="text-4xl lg:text-5xl font-bold custom-black-white-theme-switch-text mb-6 leading-tight">
-                                    {project.title}
-                                </h1>
-                                <p className="text-xl  custom-black-white-theme-switch-text leading-relaxed mb-8">
-                                    {project.description}
-                                </p>
-                                
-                                {(project.client || project.location) && (
-                                    <div className="flex flex-wrap gap-6 mb-8">
-                                        {project.client && (
-                                            <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                                                <MdBusiness size={20} className="text-[var(--bg-general)]" />
-                                                <div>
-                                                    <p className="text-xs custom-black-white-theme-switch-text uppercase tracking-wide">Client</p>
-                                                    <p className="font-semibold">{project.client}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {project.location && (
-                                            <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                                                <MdLocationOn size={20} className="text-[var(--bg-general)]" />
-                                                <div>
-                                                    <p className="text-xs  custom-black-white-theme-switch-text uppercase tracking-wide">Location</p>
-                                                    <p className="font-semibold">{project.location}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
-                                <div className="flex flex-wrap gap-4">
-                                    <Link href="/contact">
-                                        <Button
-                                            color="#FF5A00"
-                                            size="lg"
-                                        >
-                                            Get Similar Solution
-                                        </Button>
-                                    </Link>
-                                    <Link href="/projects">
-                                        <Button
-                                            variant="outline"
-                                            size="lg"
-                                        >
-                                            View All Projects
-                                        </Button>
-                                    </Link>
-                                </div>
-                            </div>
-
-                            <div className="relative h-96 lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
-                                <Image
-                                    src={project.image}
-                                    alt={project.title}
-                                    fill
-                                    className="object-cover"
-                                    priority
-                                />
+                                <dt className="text-xs text-mute">{label}</dt>
+                                <dd className="text-[15px] font-medium text-ink">{value}</dd>
                             </div>
                         </div>
-                    </div>
-                </section>
+                    ))}
+                </dl>
+            </PageHero>
 
-                {/* Main Content */}
-                <section className="section-spacing">
-                    <div className="page-container">
-                        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-                            {/* Main Content */}
-                            <div className="lg:col-span-2 space-y-8">
-                                {project.fullDescription && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-4">
-                                            Project Overview
-                                        </h2>
-                                        <div className="prose prose-lg max-w-none custom-black-white-theme-switch-text leading-relaxed">
-                                            <p className="whitespace-pre-line">{project.fullDescription}</p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {project.technologies && project.technologies.length > 0 && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-6">
-                                            Technologies & Solutions
-                                        </h2>
-                                        <ul className="space-y-3">
-                                            {project.technologies.map((tech, index) => (
-                                                <li key={index} className="flex items-start gap-3">
-                                                    <div className="flex-shrink-0 w-2 h-2 bg-[var(--bg-general)] rounded-full mt-2" />
-                                                    <span className="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">
-                                                        {tech}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                {project.results && project.results.length > 0 && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-6">
-                                            Results & Achievements
-                                        </h2>
-                                        <ul className="space-y-3">
-                                            {project.results.map((result, index) => (
-                                                <li key={index} className="flex items-start gap-3">
-                                                    <div className="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full mt-2" />
-                                                    <span className="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">
-                                                        {result}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                {project.images && project.images.length > 0 && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-6">
-                                            Project Gallery
-                                        </h2>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                            {project.images.map((img, index) => (
-                                                <div key={index} className="relative h-48 rounded-xl overflow-hidden group cursor-pointer">
-                                                    <Image
-                                                        src={img}
-                                                        alt={`${project.title} ${index + 1}`}
-                                                        fill
-                                                        className="object-cover group-hover:scale-110 transition-transform duration-300"
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+            <Section tone="white" className="!pt-12 sm:!pt-16">
+                <Container>
+                    {project.image && (
+                        <Reveal>
+                            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-canvas sm:aspect-[21/9]">
+                                <Image src={project.image} alt="" fill priority sizes="100vw" className="object-cover" />
                             </div>
+                        </Reveal>
+                    )}
 
-                            {/* Sidebar */}
-                            <div className="space-y-6">
-                                <div className="card bg-gradient-to-br from-[var(--bg-general)] to-orange-600 text-white">
-                                    <h3 className="text-xl font-bold mb-4">Interested in Similar Work?</h3>
-                                    <p className="text-orange-50 mb-6 leading-relaxed">
-                                        Let's discuss how we can help bring your vision to life.
+                    <div className="mt-16 grid gap-14 lg:grid-cols-12">
+                        <div className="space-y-14 lg:col-span-7">
+                            {project.fullDescription && (
+                                <Reveal>
+                                    <h2 className="text-2xl font-semibold tracking-tight text-ink">Overview</h2>
+                                    <p className="mt-5 whitespace-pre-line text-[17px] leading-relaxed text-mute">
+                                        {project.fullDescription}
                                     </p>
-                                    <Link href="/contact" className="block w-full">
-                                        <Button
-                                            variant="light"
-                                            color="#FF5A00"
-                                            size="md"
-                                            fullWidth
-                                            className=" bg-white hover:bg-gray-100"
-                                        >
-                                            Get in Touch
-                                        </Button>
-                                    </Link>
-                                </div>
-                            </div>
+                                </Reveal>
+                            )}
+
+                            {project.technologies && project.technologies.length > 0 && (
+                                <Reveal>
+                                    <h2 className="text-2xl font-semibold tracking-tight text-ink">Solutions applied</h2>
+                                    <ul className="mt-6 flex flex-wrap gap-2">
+                                        {project.technologies.map((t) => (
+                                            <li key={t} className="rounded-full bg-canvas px-3.5 py-1.5 text-sm text-ink">
+                                                {t}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Reveal>
+                            )}
+
+                            {project.images && project.images.length > 0 && (
+                                <Reveal>
+                                    <h2 className="text-2xl font-semibold tracking-tight text-ink">Gallery</h2>
+                                    <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+                                        {project.images.map((img, i) => (
+                                            <a
+                                                key={img + i}
+                                                href={img}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="relative aspect-square overflow-hidden rounded-2xl bg-canvas"
+                                            >
+                                                <Image src={img} alt={`${project.title} ${i + 1}`} fill sizes="33vw" className="object-cover transition-transform duration-500 hover:scale-[1.04]" />
+                                            </a>
+                                        ))}
+                                    </div>
+                                </Reveal>
+                            )}
                         </div>
+
+                        <aside className="space-y-5 lg:col-span-5 lg:pl-6">
+                            {project.results && project.results.length > 0 && (
+                                <div className="rounded-2xl border border-line p-7">
+                                    <h3 className="text-base font-semibold text-ink">Results</h3>
+                                    <ul className="mt-5 space-y-4">
+                                        {project.results.map((r) => (
+                                            <li key={r} className="flex items-start gap-3 text-[15px] text-ink">
+                                                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-charcoal-700 text-white">
+                                                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                                                </span>
+                                                {r}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                            <div className="rounded-2xl bg-charcoal-800 p-7 text-white">
+                                <h3 className="text-lg font-semibold tracking-tight">Planning something similar?</h3>
+                                <p className="mt-2 text-[15px] leading-relaxed text-white/65">
+                                    Let&apos;s discuss how we can deliver your next program.
+                                </p>
+                                <ButtonLink href="/contact" variant="onDark" className="mt-6 w-full">
+                                    Get in touch
+                                    <ArrowRight className="h-4 w-4" aria-hidden />
+                                </ButtonLink>
+                            </div>
+                        </aside>
                     </div>
-                </section>
-            </div>
+                </Container>
+            </Section>
         </Layout1>
     );
 }
-
-
-
-
-
-
-

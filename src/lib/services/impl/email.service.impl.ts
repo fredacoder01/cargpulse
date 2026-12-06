@@ -2,87 +2,111 @@ import nodemailer, { SendMailOptions } from "nodemailer";
 import { CustomError } from "@/lib/utils/customError.utils";
 
 export class EmailServiceImpl {
-    private transporter: nodemailer.Transporter;
-    private logo: string = process.env.LOGO_URL || '';
-    private name: string = process.env.APP_NAME || 'Cargo Pulse';
-    private contact: string = process.env.CONTACT_INFO || '';
-    private color: string = process.env.MAJOR_COLOR || '#FF5A00'; 
+  private transporter: nodemailer.Transporter;
+  private logo: string = process.env.LOGO_URL || "";
+  private name: string = process.env.APP_NAME || "Cargo Pulse";
+  private contact: string = process.env.CONTACT_INFO || "";
+  private color: string = process.env.MAJOR_COLOR || "#FF5A00";
 
-    constructor() {
-        this.transporter = nodemailer.createTransport({
-            host: process.env.EMAIL_HOST,
-            port: parseInt(process.env.EMAIL_PORT || "465", 10),
-            secure: true,
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS,
-            },
-        });
+  constructor() {
+    this.transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: parseInt(process.env.EMAIL_PORT || "465", 10),
+      secure: true,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+  }
+
+  async sendParcelCreatedEmail(to: string, trackingId: string): Promise<void> {
+    const mailOptions: SendMailOptions = {
+      from: `"${this.name}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject: "Your Parcel Has Been Created",
+      html: this.getParcelCreatedTemplate(trackingId),
+    };
+    await this.sendEmail(mailOptions);
+  }
+
+  async sendTimelineUpdateEmail(
+    to: string,
+    trackingId: string,
+    message: string,
+  ): Promise<void> {
+    const mailOptions: SendMailOptions = {
+      from: `"${this.name}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject: "Update on Your Parcel",
+      html: this.getTimelineUpdateTemplate(trackingId, message),
+    };
+    await this.sendEmail(mailOptions);
+  }
+
+  async sendLocationUpdateEmail(
+    to: string,
+    trackingId: string,
+    lat: number,
+    lng: number,
+  ): Promise<void> {
+    const mailOptions: SendMailOptions = {
+      from: `"${this.name}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject: "Live Location Update for Your Parcel",
+      html: this.getLocationUpdateTemplate(trackingId, lat, lng),
+    };
+    await this.sendEmail(mailOptions);
+  }
+
+  async sendIssueResolvedEmail(
+    to: string,
+    issueTitle: string,
+    resolution: string,
+    trackingId?: string,
+    amount?: number,
+  ): Promise<void> {
+    const mailOptions: SendMailOptions = {
+      from: `"${this.name}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject: "Issue Resolved - " + issueTitle,
+      html: this.getIssueResolvedTemplate(
+        issueTitle,
+        resolution,
+        trackingId,
+        amount,
+      ),
+    };
+    await this.sendEmail(mailOptions);
+  }
+
+  async sendContactResponseEmail(
+    to: string,
+    subject: string,
+    response: string,
+  ): Promise<void> {
+    const mailOptions: SendMailOptions = {
+      from: `"${this.name}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject: "Re: " + subject,
+      html: this.getContactResponseTemplate(subject, response),
+    };
+    await this.sendEmail(mailOptions);
+  }
+
+  private async sendEmail(options: SendMailOptions): Promise<void> {
+    try {
+      const info = await this.transporter.sendMail(options);
+      if (info.rejected.length > 0) {
+        throw new CustomError(500, "Failed to send email");
+      }
+    } catch (error) {
+      throw new CustomError(500, "Failed to send email");
     }
+  }
 
-    async sendParcelCreatedEmail(to: string, trackingId: string): Promise<void> {
-        const mailOptions: SendMailOptions = {
-            from: `"${this.name}" <${process.env.EMAIL_USER}>`,
-            to,
-            subject: "Your Parcel Has Been Created",
-            html: this.getParcelCreatedTemplate(trackingId),
-        };
-        await this.sendEmail(mailOptions);
-    }
-
-    async sendTimelineUpdateEmail(to: string, trackingId: string, message: string): Promise<void> {
-        const mailOptions: SendMailOptions = {
-            from: `"${this.name}" <${process.env.EMAIL_USER}>`,
-            to,
-            subject: "Update on Your Parcel",
-            html: this.getTimelineUpdateTemplate(trackingId, message),
-        };
-        await this.sendEmail(mailOptions);
-    }
-
-    async sendLocationUpdateEmail(to: string, trackingId: string, lat: number, lng: number): Promise<void> {
-        const mailOptions: SendMailOptions = {
-            from: `"${this.name}" <${process.env.EMAIL_USER}>`,
-            to,
-            subject: "Live Location Update for Your Parcel",
-            html: this.getLocationUpdateTemplate(trackingId, lat, lng),
-        };
-        await this.sendEmail(mailOptions);
-    }
-
-    async sendIssueResolvedEmail(to: string, issueTitle: string, resolution: string, trackingId?: string, amount?: number): Promise<void> {
-        const mailOptions: SendMailOptions = {
-            from: `"${this.name}" <${process.env.EMAIL_USER}>`,
-            to,
-            subject: "Issue Resolved - " + issueTitle,
-            html: this.getIssueResolvedTemplate(issueTitle, resolution, trackingId, amount),
-        };
-        await this.sendEmail(mailOptions);
-    }
-
-    async sendContactResponseEmail(to: string, subject: string, response: string): Promise<void> {
-        const mailOptions: SendMailOptions = {
-            from: `"${this.name}" <${process.env.EMAIL_USER}>`,
-            to,
-            subject: "Re: " + subject,
-            html: this.getContactResponseTemplate(subject, response),
-        };
-        await this.sendEmail(mailOptions);
-    }
-
-    private async sendEmail(options: SendMailOptions): Promise<void> {
-        try {
-            const info = await this.transporter.sendMail(options);
-            if (info.rejected.length > 0) {
-                throw new CustomError(500, "Failed to send email");
-            }
-        } catch (error) {
-            throw new CustomError(500, "Failed to send email");
-        }
-    }
-
-    private getParcelCreatedTemplate(trackingId: string): string {
-        return `
+  private getParcelCreatedTemplate(trackingId: string): string {
+    return `
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -118,7 +142,7 @@ export class EmailServiceImpl {
                       Use this tracking ID to monitor the status of your shipment at any time. You'll receive updates as your parcel moves through our network.
                     </p>
                     <div style="text-align: center;">
-                      <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}/tracking?id=${trackingId}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Track Your Parcel</a>
+                      <a href="${process.env.NEXT_PUBLIC_APP_URL || "#"}/tracking?id=${trackingId}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Track Your Parcel</a>
                     </div>
                   </td>
                 </tr>
@@ -135,10 +159,13 @@ export class EmailServiceImpl {
       </body>
       </html>
     `;
-    }
+  }
 
-    private getTimelineUpdateTemplate(trackingId: string, message: string): string {
-        return `
+  private getTimelineUpdateTemplate(
+    trackingId: string,
+    message: string,
+  ): string {
+    return `
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -175,7 +202,7 @@ export class EmailServiceImpl {
                       <p style="color: #333333; font-size: 15px; line-height: 1.8; margin: 0; white-space: pre-wrap;">${message}</p>
                     </div>
                     <div style="text-align: center;">
-                      <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}/tracking?id=${trackingId}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">View Full Tracking</a>
+                      <a href="${process.env.NEXT_PUBLIC_APP_URL || "#"}/tracking?id=${trackingId}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">View Full Tracking</a>
                     </div>
                   </td>
                 </tr>
@@ -192,10 +219,14 @@ export class EmailServiceImpl {
       </body>
       </html>
     `;
-    }
+  }
 
-    private getLocationUpdateTemplate(trackingId: string, lat: number, lng: number): string {
-        return `
+  private getLocationUpdateTemplate(
+    trackingId: string,
+    lat: number,
+    lng: number,
+  ): string {
+    return `
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -233,7 +264,7 @@ export class EmailServiceImpl {
                     </table>
                     <div style="text-align: center; margin-top: 30px;">
                       <a href="https://maps.google.com/?q=${lat},${lng}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3); margin-right: 10px;">View on Google Maps</a>
-                      <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}/tracking?id=${trackingId}" style="display: inline-block; background: #6c757d; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600;">Track on Website</a>
+                      <a href="${process.env.NEXT_PUBLIC_APP_URL || "#"}/tracking?id=${trackingId}" style="display: inline-block; background: #6c757d; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600;">Track on Website</a>
                     </div>
                   </td>
                 </tr>
@@ -250,23 +281,32 @@ export class EmailServiceImpl {
       </body>
       </html>
     `;
-    }
+  }
 
-    private getIssueResolvedTemplate(issueTitle: string, resolution: string, trackingId?: string, amount?: number): string {
-        const trackingSection = trackingId ? `
+  private getIssueResolvedTemplate(
+    issueTitle: string,
+    resolution: string,
+    trackingId?: string,
+    amount?: number,
+  ): string {
+    const trackingSection = trackingId
+      ? `
                     <tr>
                         <td style="padding: 12px; font-weight: 600; color: #333333; width: 140px;">Tracking ID:</td>
                         <td style="padding: 12px; color: #666666;">${trackingId}</td>
                     </tr>
-        ` : '';
-        const amountSection = amount ? `
+        `
+      : "";
+    const amountSection = amount
+      ? `
                     <tr>
                         <td style="padding: 12px; font-weight: 600; color: #333333; width: 140px;">Resolution Amount:</td>
                         <td style="padding: 12px; color: #28a745; font-weight: 600; font-size: 18px;">$${amount.toFixed(2)}</td>
                     </tr>
-        ` : '';
-        
-        return `
+        `
+      : "";
+
+    return `
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -306,7 +346,7 @@ export class EmailServiceImpl {
                       <p style="color: #333333; font-size: 15px; line-height: 1.8; margin: 0; white-space: pre-wrap;">${resolution}</p>
                     </div>
                     <div style="text-align: center; margin-top: 30px;">
-                      <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}/tracking${trackingId ? `?id=${trackingId}` : ''}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Track Your Parcel</a>
+                      <a href="${process.env.NEXT_PUBLIC_APP_URL || "#"}/tracking${trackingId ? `?id=${trackingId}` : ""}" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Track Your Parcel</a>
                     </div>
                   </td>
                 </tr>
@@ -324,10 +364,13 @@ export class EmailServiceImpl {
       </body>
       </html>
     `;
-    }
+  }
 
-    private getContactResponseTemplate(subject: string, response: string): string {
-        return `
+  private getContactResponseTemplate(
+    subject: string,
+    response: string,
+  ): string {
+    return `
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -368,7 +411,7 @@ export class EmailServiceImpl {
                       </p>
                     </div>
                     <div style="text-align: center; margin-top: 30px;">
-                      <a href="${process.env.NEXT_PUBLIC_APP_URL || '#'}/contact" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Contact Support</a>
+                      <a href="${process.env.NEXT_PUBLIC_APP_URL || "#"}/contact" style="display: inline-block; background: linear-gradient(135deg, ${this.color} 0%, #ff8c42 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 90, 0, 0.3);">Contact Support</a>
                     </div>
                   </td>
                 </tr>
@@ -386,5 +429,5 @@ export class EmailServiceImpl {
       </body>
       </html>
     `;
-    }
+  }
 }

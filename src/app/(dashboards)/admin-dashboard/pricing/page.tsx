@@ -29,6 +29,7 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { MoreHorizontal } from "lucide-react";
 
 const PricingSchema = z.object({
     name: z.string().min(1, "Name is required"),
@@ -263,7 +264,7 @@ export default function PricingPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading || saving} />
 
             <AdminPageHeader
@@ -300,7 +301,7 @@ export default function PricingPage() {
                 </div>
 
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -314,7 +315,7 @@ export default function PricingPage() {
                             />
 
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Type
                                 </label>
                                 <select
@@ -323,7 +324,7 @@ export default function PricingPage() {
                                         setTypeFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Types</option>
                                     {Object.values(PricingType).map((type) => (
@@ -335,7 +336,7 @@ export default function PricingPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -345,7 +346,7 @@ export default function PricingPage() {
                                         setStatusFilter(v === "active" ? "active" : v === "inactive" ? "inactive" : "all");
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="active">Active</option>
@@ -457,9 +458,7 @@ export default function PricingPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -469,8 +468,8 @@ export default function PricingPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
-                            <Pagination total={totalPages} value={currentPage} onChange={setCurrentPage} color="#FF5A00" />
+                        <div className="mt-4 flex justify-end">
+                            <Pagination total={totalPages} value={currentPage} onChange={setCurrentPage} color="brandOrange" />
                         </div>
                     )}
                 </>
@@ -508,13 +507,13 @@ export default function PricingPage() {
                             control={control}
                             render={({ field }) => (
                                 <div>
-                                    <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                    <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                         Type
                                     </label>
                                     <select
                                         value={field.value}
                                         onChange={(e) => field.onChange(e.target.value as PricingType)}
-                                        className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                        className="admin-select"
                                     >
                                         {Object.values(PricingType).map((type) => (
                                             <option key={type} value={type}>
@@ -739,7 +738,7 @@ export default function PricingPage() {
                             name="isActive"
                             control={control}
                             render={({ field }) => (
-                                <Switch label="Active Status" checked={field.value} onChange={field.onChange} color="#FF5A00" />
+                                <Switch label="Active Status" checked={field.value} onChange={field.onChange} color="brandOrange" />
                             )}
                         />
                         <Controller
@@ -750,17 +749,17 @@ export default function PricingPage() {
                                     label="Default Pricing"
                                     checked={field.value}
                                     onChange={field.onChange}
-                                    color="#FF5A00"
+                                    color="brandOrange"
                                 />
                             )}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={saving}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={saving} color="#FF5A00">
+                        <Button type="submit" loading={saving} color="brandOrange">
                             {selectedPricing ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -782,31 +781,31 @@ export default function PricingPage() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Type</p>
+                                <p className="admin-dt">Type</p>
                                 <Badge variant="light">{typeLabel(detailsPricing.type)}</Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge color={detailsPricing.isActive ? "green" : "gray"} variant="light">
                                     {detailsPricing.isActive ? "Active" : "Inactive"}
                                 </Badge>
                             </div>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Base Price</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Base Price</p>
                             <p className="text-2xl font-bold custom-black-white-theme-switch-text">
                                 {detailsPricing.currency} {Number(detailsPricing.basePrice ?? 0).toFixed(2)}
                             </p>
                         </div>
 
                         {(detailsPricing.pricePerKg || detailsPricing.pricePerKm || detailsPricing.pricePerItem) && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Per Unit Pricing</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Per Unit Pricing</p>
                                 <div className="grid grid-cols-3 gap-4">
                                     {detailsPricing.pricePerKg !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Per Kg</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Per Kg</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 {detailsPricing.currency} {Number(detailsPricing.pricePerKg).toFixed(2)}
                                             </p>
@@ -814,7 +813,7 @@ export default function PricingPage() {
                                     )}
                                     {detailsPricing.pricePerKm !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Per Km</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Per Km</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 {detailsPricing.currency} {Number(detailsPricing.pricePerKm).toFixed(2)}
                                             </p>
@@ -822,7 +821,7 @@ export default function PricingPage() {
                                     )}
                                     {detailsPricing.pricePerItem !== undefined && (
                                         <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Per Item</p>
+                                            <p className="text-xs text-[var(--text-faint)]">Per Item</p>
                                             <p className="font-semibold custom-black-white-theme-switch-text">
                                                 {detailsPricing.currency} {Number(detailsPricing.pricePerItem).toFixed(2)}
                                             </p>
@@ -833,8 +832,8 @@ export default function PricingPage() {
                         )}
 
                         {detailsPricing.description && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Description</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Description</p>
                                 <p className="custom-black-white-theme-switch-text">{detailsPricing.description}</p>
                             </div>
                         )}

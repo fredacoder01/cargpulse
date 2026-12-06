@@ -29,6 +29,8 @@ import { Menu } from "@/components/ui/menu/Menu";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { Switch } from "@/components/ui/switch/Switch";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { MoreHorizontal } from "lucide-react";
+import { humanize } from "@/lib/utils/humanize";
 
 const ProjectSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -234,7 +236,7 @@ export default function ProjectsPage() {
     };
 
     return (
-        <div className="admin-page-container custom-black-white-theme-switch-bg">
+        <div className="admin-page-container">
             <CustomLoader loading={loading} />
 
             {/* Header */}
@@ -274,7 +276,7 @@ export default function ProjectsPage() {
                     </Button>
                 </div>
                 <Collapse in={filtersOpen}>
-                    <Card className="mb-4" withBorder>
+                    <Card className="mb-4 !bg-[var(--surface-page)]/50" withBorder>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextInput
                                 label="Search"
@@ -287,7 +289,7 @@ export default function ProjectsPage() {
                                 leftSection={<FaFilter size={14} />}
                             />
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Category
                                 </label>
                                 <select
@@ -296,18 +298,18 @@ export default function ProjectsPage() {
                                         setCategoryFilter(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All Categories</option>
                                     {categories.map((cat) => (
                                         <option key={cat} value={cat}>
-                                            {cat}
+                                            {humanize(cat)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                     Status
                                 </label>
                                 <select
@@ -316,7 +318,7 @@ export default function ProjectsPage() {
                                         setStatusFilter(e.target.value as any);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                    className="admin-select"
                                 >
                                     <option value="all">All</option>
                                     <option value="active">Active</option>
@@ -388,7 +390,7 @@ export default function ProjectsPage() {
                                                 <span className="font-medium custom-black-white-theme-switch-text block">
                                                     {project.title}
                                                 </span>
-                                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                <span className="text-xs text-[var(--text-faint)]">
                                                     /{project.slug}
                                                 </span>
                                             </div>
@@ -434,9 +436,7 @@ export default function ProjectsPage() {
                                                     },
                                                 ]}
                                             >
-                                                <Button variant="subtle" size="xs">
-                                                    <FaEllipsisV />
-                                                </Button>
+                                                <button type="button" aria-label="Row actions" className="admin-icon-btn"><MoreHorizontal className="h-4 w-4" /></button>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
@@ -446,12 +446,12 @@ export default function ProjectsPage() {
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex justify-center mt-4 pt-4 border-t border-[var(--bg-general-light)]">
+                        <div className="mt-4 flex justify-end">
                             <Pagination
                                 total={totalPages}
                                 value={currentPage}
                                 onChange={setCurrentPage}
-                                color="#FF5A00"
+                                color="brandOrange"
                             />
                         </div>
                     )}
@@ -537,7 +537,7 @@ export default function ProjectsPage() {
                             control={control}
                             render={({ field }) => (
                                 <div>
-                                    <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                    <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                         Main Image URL <span className="text-red-500">*</span>
                                     </label>
                                     <div className="flex gap-2">
@@ -584,7 +584,7 @@ export default function ProjectsPage() {
                                         <img
                                             src={field.value}
                                             alt="Preview"
-                                            className="mt-2 w-full h-48 object-cover rounded-md border border-[var(--bg-general-light)]"
+                                            className="mt-2 w-full h-48 object-cover rounded-md border border-[var(--border-subtle)]"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).style.display = "none";
                                             }}
@@ -676,14 +676,14 @@ export default function ProjectsPage() {
                             control={control}
                             render={({ field }) => (
                                 <div>
-                                    <label className="block text-sm font-medium mb-1 custom-black-white-theme-switch-text">
+                                    <label className="mb-1 block text-[13px] font-medium text-[var(--text-strong)]">
                                         Display Order
                                     </label>
                                     <input
                                         type="number"
                                         value={field.value}
                                         onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                                        className="w-full px-3 py-2 custom-black-white-theme-switch-bg custom-black-white-theme-switch-text border border-[var(--bg-general-light)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--bg-general)]"
+                                        className="admin-select"
                                     />
                                 </div>
                             )}
@@ -698,18 +698,18 @@ export default function ProjectsPage() {
                                         label="Active Status"
                                         checked={field.value}
                                         onChange={field.onChange}
-                                        color="#FF5A00"
+                                        color="brandOrange"
                                     />
                                 </div>
                             )}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-6">
+                    <div className="admin-modal-footer">
                         <Button variant="outline" onClick={closeModal} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button type="submit" loading={loading} color="#FF5A00">
+                        <Button type="submit" loading={loading} color="brandOrange">
                             {selectedProject ? "Update" : "Create"}
                         </Button>
                     </div>
@@ -738,11 +738,11 @@ export default function ProjectsPage() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Category</p>
+                                <p className="admin-dt">Category</p>
                                 <Badge variant="light">{detailsProject.category}</Badge>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</p>
+                                <p className="admin-dt">Status</p>
                                 <Badge
                                     color={detailsProject.isActive ? "green" : "gray"}
                                     variant="light"
@@ -752,14 +752,14 @@ export default function ProjectsPage() {
                             </div>
                         </div>
 
-                        <div className="border-t border-[var(--bg-general-light)] pt-4">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Description</p>
+                        <div className="border-t border-[var(--border-subtle)] pt-4">
+                            <p className="admin-dt">Description</p>
                             <p className="custom-black-white-theme-switch-text">{detailsProject.description}</p>
                         </div>
 
                         {detailsProject.fullDescription && (
-                            <div className="border-t border-[var(--bg-general-light)] pt-4">
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Full Description</p>
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
+                                <p className="admin-dt">Full Description</p>
                                 <p className="custom-black-white-theme-switch-text whitespace-pre-wrap">
                                     {detailsProject.fullDescription}
                                 </p>
@@ -767,16 +767,16 @@ export default function ProjectsPage() {
                         )}
 
                         {(detailsProject.client || detailsProject.location) && (
-                            <div className="grid grid-cols-2 gap-4 border-t border-[var(--bg-general-light)] pt-4">
+                            <div className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4">
                                 {detailsProject.client && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Client</p>
+                                        <p className="admin-dt">Client</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsProject.client}</p>
                                     </div>
                                 )}
                                 {detailsProject.location && (
                                     <div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Location</p>
+                                        <p className="admin-dt">Location</p>
                                         <p className="custom-black-white-theme-switch-text">{detailsProject.location}</p>
                                     </div>
                                 )}

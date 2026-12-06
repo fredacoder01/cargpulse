@@ -146,7 +146,7 @@ export const Menu: React.FC<MenuProps> = ({
                 ref={menuRef}
                 role="menu"
                 aria-orientation="vertical"
-                className="fixed z-[9999] custom-black-white-theme-switch-bg border border-[var(--bg-general-light)] rounded-md shadow-lg py-1"
+                className="fixed z-[9999] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1 shadow-[0_12px_32px_-12px_rgba(26, 23, 21,0.25)]"
                 style={{
                     width: `${width}px`,
                     top: `${coords.top}px`,
@@ -164,9 +164,9 @@ export const Menu: React.FC<MenuProps> = ({
                             item.onClick();
                             setIsOpen(false);
                         }}
-                        className={`w-full px-4 py-2 text-left flex items-center gap-2 text-sm custom-black-white-theme-switch-text hover:bg-[var(--bg-general-lighter)] transition-colors ${item.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--text-strong)] transition-colors hover:bg-[var(--surface-muted)] [&_svg]:text-[var(--text-faint)] ${item.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
                             }`}
-                        style={item.color ? { color: item.color } : undefined}
+                        style={item.color ? { color: /^#?ef4444$|^red$/i.test(item.color) ? "var(--accent-red)" : item.color } : undefined}
                     >
                         {item.icon ? <span className="shrink-0">{item.icon}</span> : null}
                         <span className="truncate">{item.label}</span>

@@ -13,14 +13,16 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     fullWidth?: boolean;
     size?: ButtonSize;
     loading?: boolean;
+    /** Text shown while loading; defaults to keeping the button label */
+    loadingText?: React.ReactNode;
     children: React.ReactNode;
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-    xs: "h-9 px-3 text-xs",
-    sm: "h-10 px-4 text-sm",
-    md: "h-11 px-5 text-sm",
-    lg: "h-12 px-6 text-base",
+    xs: "h-8 px-2.5 text-xs",
+    sm: "h-9 px-3.5 text-[13px]",
+    md: "h-10 px-4 text-[13px]",
+    lg: "h-11 px-5 text-sm",
 };
 
 function hexToRgba(hex: string, alpha: number) {
@@ -37,6 +39,12 @@ function hexToRgba(hex: string, alpha: number) {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Map Mantine theme color names (passed as `color="brandOrange"`) to CSS values. */
+const COLOR_ALIASES: Record<string, string> = {
+    brandOrange: "var(--brand-navy)",
+    brandPurple: "var(--brand-navy)",
+};
+
 export const Button: React.FC<ButtonProps> = ({
     variant = "filled",
     color,
@@ -45,25 +53,26 @@ export const Button: React.FC<ButtonProps> = ({
     fullWidth = false,
     size = "md",
     loading = false,
+    loadingText,
     children,
     className = "",
     disabled,
     type = "button",
     ...props
 }) => {
-    const baseColor = color || "var(--bg-general)";
+    const baseColor = (color && COLOR_ALIASES[color]) || color || "var(--brand-navy)";
 
     const styles = useMemo<React.CSSProperties>(() => {
         // allow both #hex and css variables
         const isHex = typeof baseColor === "string" && baseColor.startsWith("#");
-        const lightBg = isHex ? hexToRgba(baseColor, 0.14) : "var(--bg-general-lighter)";
-        const subtleBg = isHex ? hexToRgba(baseColor, 0.10) : "var(--bg-general-lighter)";
-        const ring = isHex ? hexToRgba(baseColor, 0.25) : "var(--bg-general-lighter)";
+        const lightBg = isHex ? hexToRgba(baseColor, 0.10) : "var(--brand-primary-lighter)";
+        const subtleBg = isHex ? hexToRgba(baseColor, 0.08) : "var(--brand-primary-lighter)";
+        const ring = isHex ? hexToRgba(baseColor, 0.25) : "var(--brand-primary-light)";
 
         if (variant === "filled") return { backgroundColor: baseColor };
         if (variant === "outline") return { borderColor: baseColor, color: baseColor };
-        if (variant === "light") return { backgroundColor: lightBg || "var(--bg-general-lighter)", color: baseColor };
-        if (variant === "subtle") return { color: baseColor, backgroundColor: "transparent" };
+        if (variant === "light") return { backgroundColor: lightBg || "var(--brand-primary-lighter)", color: baseColor };
+        if (variant === "subtle") return { color: baseColor, backgroundColor: subtleBg || "transparent" };
         return { boxShadow: `0 0 0 2px ${ring}` };
     }, [baseColor, variant]);
 
@@ -71,13 +80,13 @@ export const Button: React.FC<ButtonProps> = ({
 
     const variantClasses = {
         filled:
-            "text-white hover:opacity-95 active:opacity-90",
+            "text-white hover:brightness-125 active:brightness-110",
         outline:
-            "border bg-transparent hover:bg-black/5 dark:hover:bg-white/5",
+            "border bg-white hover:bg-[var(--surface-muted)]",
         light:
             "hover:opacity-95 active:opacity-90",
         subtle:
-            "hover:bg-black/5 dark:hover:bg-white/5",
+            "hover:bg-[var(--surface-muted)]",
     }[variant];
 
     return (
@@ -87,9 +96,9 @@ export const Button: React.FC<ButtonProps> = ({
             disabled={disabledOrLoading}
             aria-busy={loading ? "true" : "false"}
             className={[
-                "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bg-general)]/30 focus-visible:ring-offset-0",
-                "shadow-sm",
+                "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-all duration-150",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]/35 focus-visible:ring-offset-0",
+                "",
                 sizeClasses[size],
                 variant === "outline" ? "border" : "",
                 fullWidth ? "w-full" : "",
@@ -116,7 +125,7 @@ export const Button: React.FC<ButtonProps> = ({
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                         />
                     </svg>
-                    <span>Sending…</span>
+                    <span>{loadingText ?? children}</span>
                 </>
             ) : (
                 <>

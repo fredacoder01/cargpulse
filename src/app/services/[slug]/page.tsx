@@ -1,64 +1,53 @@
 "use client";
 
-import Layout1 from '@/components/layout/Layout1';
-import { api } from '@/api/axios';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import { MdArrowBack, MdCheckCircle } from 'react-icons/md';
-import CustomLoader from '@/components/features/CustomLoader';
-import { Button } from '@/components/ui/button/Button';
-import { Skeleton } from '@/components/ui/skeleton/Skeleton';
-import Image from 'next/image';
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, Clock, FileCheck2, Headphones, PackageSearch } from "lucide-react";
+import Layout1 from "@/components/layout/Layout1";
+import { api } from "@/api/axios";
+import { ButtonLink, Container, PageHero, Reveal, Section, cardClass } from "@/components/site/ui";
+import { ServiceCard, serviceIcon, useServices } from "@/components/site/services";
+import { findCatalogService, type CatalogService } from "@/lib/services-catalog";
 
-type Service = {
-    _id: string;
-    title: string;
-    slug: string;
-    description: string;
-    fullDescription?: string;
-    category: string;
-    image?: string;
-    features?: string[];
-    pricing?: {
-        basePrice?: number;
-        pricePerKg?: number;
-        pricePerKm?: number;
-    };
-};
+const promises = [
+    { icon: Headphones, label: "One coordinator from booking to delivery" },
+    { icon: FileCheck2, label: "Documents checked before cargo moves" },
+    { icon: Clock, label: "Quotes within one business day" },
+    { icon: PackageSearch, label: "Milestone tracking you can share" },
+];
 
 export default function ServiceDetailPage() {
     const params = useParams();
     const slug = params.slug as string;
-    const [service, setService] = useState<Service | null>(null);
+    const [service, setService] = useState<CatalogService | null>(null);
     const [loading, setLoading] = useState(true);
+    const { services } = useServices();
 
     useEffect(() => {
-        const fetchService = async () => {
-            try {
-                const res = await api.get(`/service/slug/${slug}`);
-                setService(res.data.service);
-            } catch (error) {
-                console.error('Failed to load service');
-            } finally {
-                setLoading(false);
-            }
-        };
-        if (slug) fetchService();
+        if (!slug) return;
+        api.get(`/service/slug/${slug}`)
+            .then((res) => setService(res.data?.service ?? findCatalogService(slug)))
+            .catch(() => setService(findCatalogService(slug)))
+            .finally(() => setLoading(false));
     }, [slug]);
+
+    const related = useMemo(() => services.filter((s) => s.slug !== slug).slice(0, 3), [services, slug]);
 
     if (loading) {
         return (
             <Layout1>
-                <div className="min-h-screen custom-black-white-theme-switch-bg section-spacing">
-                    <div className="page-container">
-                        <Skeleton height={40} width={200} className="mb-8" />
-                        <Skeleton height={400} className="mb-8 rounded-2xl" />
-                        <Skeleton height={60} className="mb-6" />
-                        <Skeleton height={100} className="mb-8" />
-                        <Skeleton height={200} className="mb-8" />
-                    </div>
+                <div className="border-b border-line bg-canvas">
+                    <Container className="animate-pulse py-24">
+                        <div className="h-4 w-40 rounded bg-line" />
+                        <div className="mt-8 h-12 w-2/3 rounded bg-line" />
+                        <div className="mt-6 h-5 w-1/2 rounded bg-line" />
+                    </Container>
                 </div>
+                <Container className="py-20">
+                    <div className="aspect-[21/9] animate-pulse rounded-3xl bg-canvas" />
+                </Container>
             </Layout1>
         );
     }
@@ -66,198 +55,156 @@ export default function ServiceDetailPage() {
     if (!service) {
         return (
             <Layout1>
-                <div className="min-h-screen custom-black-white-theme-switch-bg section-spacing">
-                    <div className="page-container text-center">
-                        <div className="max-w-md mx-auto py-12">
-                            <div className="w-24 h-24 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <MdArrowBack size={40} className="text-gray-400" />
-                            </div>
-                            <h1 className="text-3xl font-bold custom-black-white-theme-switch-text mb-4">
-                                Service Not Found
-                            </h1>
-                            <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
-                                The service you're looking for doesn't exist or has been removed.
-                            </p>
-                            <Link href="/services" className="inline-block">
-                                <Button
-                                    leftSection={<MdArrowBack />}
-                                    color="#FF5A00"
-                                    size="lg"
-                                >
-                                    Back to Services
-                                </Button>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                <PageHero
+                    crumbs={[{ label: "Services", href: "/services" }, { label: "Not found" }]}
+                    title="Service not found."
+                    description="The service you're looking for doesn't exist or has been removed."
+                    actions={
+                        <ButtonLink href="/services" variant="dark" size="lg">
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Back to services
+                        </ButtonLink>
+                    }
+                />
             </Layout1>
         );
     }
 
+    const Icon = serviceIcon(service);
+
     return (
         <Layout1>
-            <div className="min-h-screen custom-black-white-theme-switch-bg">
-                {/* Hero Section */}
-                <section className="relative py-16 lg:py-24 overflow-hidden bg-gradient-to-br from-[var(--bg-general-lighter)] to-orange-50 dark:from-gray-800 dark:to-gray-900">
-                    <div className="page-container">
-                            <Link href="/services" className="inline-block mb-8">
-                                <Button
-                                    variant="subtle"
-                                    leftSection={<MdArrowBack />}
-                                >
-                                    Back to Services
-                                </Button>
-                            </Link>
+            <PageHero
+                crumbs={[{ label: "Services", href: "/services" }, { label: service.title }]}
+                title={service.title}
+                description={service.description}
+                actions={
+                    <>
+                        <ButtonLink href="/contact" size="lg">
+                            Get a quote
+                            <ArrowRight className="h-4 w-4" aria-hidden />
+                        </ButtonLink>
+                        <ButtonLink href="/tracking" variant="secondary" size="lg">
+                            Track a shipment
+                        </ButtonLink>
+                    </>
+                }
+            >
+                <span className="absolute right-8 top-20 hidden h-16 w-16 items-center justify-center rounded-2xl bg-white text-charcoal-700 ring-1 ring-line lg:flex">
+                    <Icon className="h-7 w-7" strokeWidth={1.5} aria-hidden />
+                </span>
+            </PageHero>
 
-                        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-                            <div>
-                                <div className="inline-block px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full border border-[var(--bg-general)]/20 mb-6">
-                                    <span className="text-sm font-semibold text-[var(--bg-general)]">{service.category}</span>
-                                </div>
-                                <h1 className="text-4xl lg:text-5xl font-bold custom-black-white-theme-switch-text mb-6 leading-tight">
-                                    {service.title}
-                                </h1>
-                                <p className="text-xl custom-black-white-theme-switch-text leading-relaxed mb-8">
-                                    {service.description}
-                                </p>
-                                <div className="flex flex-wrap gap-4">
-                                    <Link href="/contact">
-                                        <Button
-                                            color="#FF5A00"
-                                            size="lg"
-                                        >
-                                            Get a Quote
-                                        </Button>
-                                    </Link>
-                                    <Link href="/tracking">
-                                        <Button
-                                            variant="outline"
-                                            size="lg"
-                                        >
-                                            Track Shipment
-                                        </Button>
-                                    </Link>
-                                </div>
+            <Section tone="white" className="!pt-12 sm:!pt-16">
+                <Container>
+                    {service.image && (
+                        <Reveal>
+                            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-canvas sm:aspect-[21/9]">
+                                <Image src={service.image} alt="" fill priority sizes="100vw" className="object-cover" />
                             </div>
+                        </Reveal>
+                    )}
 
-                            {service.image && (
-                                <div className="relative h-96 lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
-                                    <Image
-                                        src={service.image}
-                                        alt={service.title}
-                                        fill
-                                        className="object-cover"
-                                        priority
-                                    />
-                                </div>
+                    <div className="mt-16 grid gap-14 lg:grid-cols-12">
+                        <div className="lg:col-span-7">
+                            {service.fullDescription && (
+                                <Reveal>
+                                    <h2 className="text-2xl font-semibold tracking-tight text-ink">Overview</h2>
+                                    <div className="mt-5 space-y-5 text-[17px] leading-relaxed text-mute">
+                                        {service.fullDescription.split(/\n\s*\n/).map((para, i) => (
+                                            <p key={i} className="whitespace-pre-line">
+                                                {para}
+                                            </p>
+                                        ))}
+                                    </div>
+                                </Reveal>
+                            )}
+
+                            {service.features && service.features.length > 0 && (
+                                <Reveal delay={0.05}>
+                                    <h2 className="mt-14 text-2xl font-semibold tracking-tight text-ink">What&apos;s included</h2>
+                                    <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                                        {service.features.map((f) => (
+                                            <li key={f} className="flex items-start gap-3 text-[15px] text-ink">
+                                                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-charcoal-700 text-white">
+                                                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                                                </span>
+                                                {f}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Reveal>
                             )}
                         </div>
-                    </div>
-                </section>
 
-                {/* Main Content */}
-                <section className="section-spacing">
-                    <div className="page-container">
-                        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-                            {/* Main Content */}
-                            <div className="lg:col-span-2 space-y-8">
-                                {service.fullDescription && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-4">
-                                            Overview
-                                        </h2>
-                                        <div className="prose prose-lg max-w-none custom-black-white-theme-switch-text leading-relaxed">
-                                            <p className="whitespace-pre-line">{service.fullDescription}</p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {service.features && service.features.length > 0 && (
-                                    <div className="card">
-                                        <h2 className="text-2xl font-bold custom-black-white-theme-switch-text mb-6">
-                                            Key Features
-                                        </h2>
-                                        <ul className="space-y-4">
-                                            {service.features.map((feature, index) => (
-                                                <li key={index} className="flex items-start gap-3">
-                                                    <div className="flex-shrink-0 w-6 h-6 bg-[var(--bg-general)] rounded-full flex items-center justify-center mt-0.5">
-                                                        <MdCheckCircle className="text-white" size={16} />
+                        <aside className="space-y-5 lg:col-span-5 lg:pl-6">
+                            {service.pricing &&
+                                (service.pricing.basePrice || service.pricing.pricePerKg || service.pricing.pricePerKm) && (
+                                    <div className={`${cardClass} p-7`}>
+                                        <h3 className="text-base font-semibold text-ink">Indicative pricing</h3>
+                                        <dl className="mt-4 divide-y divide-line">
+                                            {[
+                                                { label: "Base price", value: service.pricing.basePrice },
+                                                { label: "Per kilogram", value: service.pricing.pricePerKg },
+                                                { label: "Per kilometre", value: service.pricing.pricePerKm },
+                                            ]
+                                                .filter((r) => r.value)
+                                                .map((r) => (
+                                                    <div key={r.label} className="flex items-baseline justify-between py-3">
+                                                        <dt className="text-[15px] text-mute">{r.label}</dt>
+                                                        <dd className="text-lg font-semibold tabular-nums text-ink">
+                                                            ${Number(r.value).toFixed(2)}
+                                                        </dd>
                                                     </div>
-                                                    <span className="custom-black-white-theme-switch-text leading-relaxed text-lg">
-                                                        {feature}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Sidebar */}
-                            <div className="space-y-6">
-                                {service.pricing && (
-                                    <div className="card bg-gradient-to-br from-[var(--bg-general-lighter)] to-orange-50 dark:from-gray-800 dark:to-gray-700 border-[var(--bg-general)]/20">
-                                        <h3 className="text-xl font-bold custom-black-white-theme-switch-text mb-6">
-                                            Pricing Information
-                                        </h3>
-                                        <div className="space-y-4">
-                                            {service.pricing.basePrice && (
-                                                <div className="pb-4 border-b border-gray-200 dark:border-gray-600">
-                                                    <p className="text-sm custom-black-white-theme-switch-text mb-1">Base Price</p>
-                                                    <p className="text-2xl font-bold text-[var(--bg-general)]">
-                                                        ${service.pricing.basePrice.toFixed(2)}
-                                                    </p>
-                                                </div>
-                                            )}
-                                            {service.pricing.pricePerKg && (
-                                                <div className="pb-4 border-b border-gray-200 dark:border-gray-600">
-                                                    <p className="text-sm custom-black-white-theme-switch-text mb-1">Per Kilogram</p>
-                                                    <p className="text-2xl font-bold text-[var(--bg-general)]">
-                                                        ${service.pricing.pricePerKg.toFixed(2)}
-                                                    </p>
-                                                </div>
-                                            )}
-                                            {service.pricing.pricePerKm && (
-                                                <div>
-                                                    <p className="text-sm custom-black-white-theme-switch-text mb-1">Per Kilometer</p>
-                                                    <p className="text-2xl font-bold text-[var(--bg-general)]">
-                                                        ${service.pricing.pricePerKm.toFixed(2)}
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
+                                                ))}
+                                        </dl>
                                     </div>
                                 )}
 
-                                <div className="card bg-gradient-to-br from-[var(--bg-general)] to-orange-600 text-white">
-                                    <h3 className="text-xl font-bold mb-4">Need Help?</h3>
-                                    <p className="text-orange-50 mb-6 leading-relaxed">
-                                        Our team is ready to assist you with any questions about this service.
-                                    </p>
-                                    <Link href="/contact" className="block w-full">
-                                        <Button
-                                            variant="light"
-                                            color="#FF5A00"
-                                            size="md"
-                                            fullWidth
-                                            className="text-white bg-white hover:bg-gray-100"
-                                        >
-                                            Contact Us
-                                        </Button>
-                                    </Link>
-                                </div>
+                            <div className={`${cardClass} p-7`}>
+                                <h3 className="text-base font-semibold text-ink">Every shipment includes</h3>
+                                <ul className="mt-5 space-y-4">
+                                    {promises.map(({ icon: PIcon, label }) => (
+                                        <li key={label} className="flex items-center gap-3 text-[15px] text-mute">
+                                            <PIcon className="h-5 w-5 shrink-0 text-charcoal-600" strokeWidth={1.75} aria-hidden />
+                                            {label}
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-                        </div>
+
+                            <div className="rounded-2xl bg-charcoal-800 p-7 text-white">
+                                <h3 className="text-lg font-semibold tracking-tight">Talk to a specialist</h3>
+                                <p className="mt-2 text-[15px] leading-relaxed text-white/65">
+                                    Share your lane, cargo and timeline, and we&apos;ll recommend the best way to move it.
+                                </p>
+                                <ButtonLink href="/contact" variant="onDark" className="mt-6 w-full">
+                                    Contact us
+                                </ButtonLink>
+                            </div>
+                        </aside>
                     </div>
-                </section>
-            </div>
+                </Container>
+            </Section>
+
+            {related.length > 0 && (
+                <Section tone="canvas">
+                    <Container>
+                        <div className="mb-10 flex items-end justify-between gap-6">
+                            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-ink">Related services</h2>
+                            <Link href="/services" className="hidden items-center gap-2 text-[15px] font-medium text-charcoal-700 hover:underline sm:inline-flex">
+                                All services
+                                <ArrowRight className="h-4 w-4" aria-hidden />
+                            </Link>
+                        </div>
+                        <div className="grid gap-5 md:grid-cols-3">
+                            {related.map((s) => (
+                                <ServiceCard key={s._id || s.slug} service={s} />
+                            ))}
+                        </div>
+                    </Container>
+                </Section>
+            )}
         </Layout1>
     );
 }
-
-
-
-
-
-
-

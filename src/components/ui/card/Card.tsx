@@ -17,23 +17,23 @@ const paddingClasses = {
 };
 
 const radiusClasses = {
-    sm: "rounded-sm",
-    md: "rounded-md",
-    lg: "rounded-lg",
-    xl: "rounded-xl",
+    sm: "rounded-md",
+    md: "rounded-lg",
+    lg: "rounded-xl",
+    xl: "rounded-2xl",
 };
 
 export const Card: React.FC<CardProps> = ({
     children,
     className = "",
     padding = "md",
-    radius = "md",
-    withBorder = false,
+    radius = "lg",
+    withBorder = true,
 }) => {
     return (
         <div
-            className={`custom-black-white-theme-switch-bg ${paddingClasses[padding]} ${radiusClasses[radius]} ${
-                withBorder ? "border border-[var(--bg-general-light)]" : ""
+            className={`bg-[var(--surface-card)] ${paddingClasses[padding]} ${radiusClasses[radius]} ${
+                withBorder ? "border border-[var(--border-subtle)]" : ""
             } ${className}`}
         >
             {children}
