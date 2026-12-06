@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { api } from "@/api/axios";
 import {
   ButtonLink,
@@ -85,20 +85,12 @@ const Faq: React.FC = () => {
           <div className="lg:col-span-4">
             <SectionHeading
               className="!mb-0"
-              eyebrow="FAQ"
-              title="Questions, answered."
+              title="Common questions."
               description="Everything you need to know about quoting, transit times, customs and tracking."
             />
             <Reveal delay={0.1}>
               <div className="mt-10 rounded-2xl border border-line bg-white p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-charcoal-50 text-charcoal-700">
-                  <MessageCircle
-                    className="h-5 w-5"
-                    strokeWidth={1.75}
-                    aria-hidden
-                  />
-                </span>
-                <p className="mt-5 font-semibold text-ink">
+                <p className="font-semibold text-ink">
                   Still have questions?
                 </p>
                 <p className="mt-2 text-[15px] leading-relaxed text-mute">

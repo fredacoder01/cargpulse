@@ -33,21 +33,12 @@ const About: React.FC = () => (
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 right-6 rounded-2xl border border-line bg-white px-6 py-5 sm:right-10">
-              <p className="text-3xl font-semibold tracking-tight text-ink">
-                25+ yrs
-              </p>
-              <p className="mt-1 text-sm text-mute">
-                combined leadership in freight
-              </p>
-            </div>
           </div>
         </Reveal>
 
         <div>
           <SectionHeading
             className="!mb-0"
-            eyebrow="About us"
             title="Freight forwarding built for international trade."
             description="Cargo Pulse plans and executes multimodal cargo moves for businesses that import and export across borders. We align carriers, documentation and milestones so your goods clear customs and reach consignees with predictable handoffs, not surprises."
           />

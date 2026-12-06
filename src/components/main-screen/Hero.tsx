@@ -4,15 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Clock, PackageSearch, Ship } from "lucide-react";
-import { Container, Eyebrow, GridBackdrop, Reveal, buttonClass } from "../site/ui";
+import { Check, Clock, PackageSearch, Phone, Ship } from "lucide-react";
+import { Container, Reveal, buttonClass } from "../site/ui";
 import { SITE_IMAGES } from "@/lib/services-catalog";
-
-const facts = [
-    { value: "85+", label: "countries served" },
-    { value: "96%", label: "on-time milestones" },
-    { value: "24/7", label: "exception desk" },
-];
+import { SITE_PHONE_DISPLAY, SITE_PHONE_HREF } from "@/lib/site-content";
 
 const steps = ["Booked", "Departed", "In transit", "Customs", "Delivered"];
 
@@ -27,18 +22,16 @@ const Hero: React.FC = () => {
     };
 
     return (
-        <section className="relative overflow-hidden border-b border-line bg-canvas">
-            <GridBackdrop />
-            <Container className="relative grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24">
+        <section className="border-b border-line bg-canvas">
+            <Container className="grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24">
                 <div className="lg:col-span-6">
                     <Reveal>
-                        <Eyebrow>International freight forwarding</Eyebrow>
-                        <h1 className="mt-5 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.25rem]">
-                            Global freight, moved with precision.
+                        <h1 className="text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[3.5rem] lg:text-[3.75rem]">
+                            Freight forwarding by ocean, air, road and rail.
                         </h1>
                         <p className="mt-6 max-w-xl text-lg leading-relaxed text-mute">
-                            Ocean, air, road and rail, planned by one team, cleared through customs, and tracked
-                            milestone by milestone from origin to your door.
+                            One team books your cargo, prepares the customs paperwork and tracks every milestone
+                            from pickup to delivery.
                         </p>
                     </Reveal>
 
@@ -76,17 +69,16 @@ const Hero: React.FC = () => {
                         </p>
                     </Reveal>
 
-                    <Reveal delay={0.2}>
-                        <dl className="mt-12 grid max-w-md grid-cols-3 divide-x divide-line">
-                            {facts.map((f) => (
-                                <div key={f.label} className="px-4 first:pl-0">
-                                    <dt className="sr-only">{f.label}</dt>
-                                    <dd className="text-2xl font-semibold tracking-tight text-ink">{f.value}</dd>
-                                    <dd className="mt-1 text-sm text-mute">{f.label}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </Reveal>
+                    <a
+                        href={SITE_PHONE_HREF}
+                        className="group mt-10 flex items-center gap-3 text-[15px] text-mute"
+                    >
+                        <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                        <span>
+                            Questions about a live shipment? Call{" "}
+                            <span className="whitespace-nowrap font-medium text-ink group-hover:underline">{SITE_PHONE_DISPLAY}</span>, any time.
+                        </span>
+                    </a>
                 </div>
 
                 {/* Visual: real photography with a flat product card on top */}

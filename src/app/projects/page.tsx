@@ -31,7 +31,6 @@ export default function ProjectsPage() {
         <Layout1>
             <PageHero
                 crumbs={[{ label: "Projects" }]}
-                eyebrow="Case studies"
                 title="Projects & portfolio."
                 description="Port relocations, retail rollouts and heavy-lift programs, planned and delivered end to end."
             />

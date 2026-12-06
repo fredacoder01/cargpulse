@@ -54,6 +54,17 @@
       "Segoe UI",
       sans-serif !important;
   }
+  /* Headings get a distinct display face (Archivo, slightly expanded) so the
+     site doesn't read as one stock sans throughout. The doubled class gives
+     specificity (0,3,2), beating the blanket Geist rule above (0,2,4). */
+  .site-shell.site-shell :is(h1, h2):not(code):not(.font-mono) {
+    font-family:
+      var(--font-display),
+      ui-sans-serif,
+      system-ui,
+      sans-serif !important;
+    font-stretch: 112%;
+  }
   .site-shell {
     color: var(--color-ink);
     background-color: #fff;

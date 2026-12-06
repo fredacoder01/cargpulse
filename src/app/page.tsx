@@ -11,7 +11,6 @@ import WhyChooseUs from "@/components/main-screen/WhyChooseUs";
 import Partners from "@/components/main-screen/Partners";
 import Testimonials from "@/components/main-screen/Testimonials";
 import Portfolio from "@/components/main-screen/Portfolio";
-import Team from "@/components/main-screen/Team";
 import Faq from "@/components/main-screen/Faq";
 
 const HomePage: React.FC = () => (
@@ -25,7 +24,6 @@ const HomePage: React.FC = () => (
         <Partners />
         <Testimonials />
         <Portfolio />
-        <Team />
         <Faq />
     </Layout1>
 );

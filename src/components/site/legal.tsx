@@ -64,7 +64,7 @@ export function LegalPage({
                                     className="scroll-mt-28 border-b border-line py-10 first:pt-0 last:border-0"
                                 >
                                     <h2 className="flex items-baseline gap-4 text-2xl font-semibold tracking-tight text-ink">
-                                        <span className="font-mono text-sm font-normal text-faint">{String(i + 1).padStart(2, "0")}</span>
+                                        <span className="text-base font-normal tabular-nums text-faint">{i + 1}.</span>
                                         {s.title}
                                     </h2>
                                     <p className="mt-4 text-[17px] leading-relaxed text-mute">{s.content}</p>

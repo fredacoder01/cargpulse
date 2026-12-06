@@ -73,31 +73,21 @@ export function useServices() {
 }
 
 export function ServiceCard({ service }: { service: CatalogService }) {
-    const Icon = serviceIcon(service);
     return (
         <Link
             href={`/services/${service.slug}`}
-            className="group flex h-full flex-col rounded-2xl border border-line bg-white p-7 transition-colors duration-200 hover:border-charcoal-200 hover:bg-charcoal-50/40"
+            className="group flex h-full flex-col rounded-2xl border border-line bg-white p-7 transition-colors duration-200 hover:border-charcoal-300"
         >
-            <div className="flex items-start justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-charcoal-50 text-charcoal-700 transition-colors group-hover:bg-charcoal-700 group-hover:text-white">
-                    {service.icon ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={service.icon} alt="" className="h-5 w-5 object-contain" />
-                    ) : (
-                        <Icon className="h-5 w-5" strokeWidth={1.75} />
-                    )}
-                </span>
+            <div className="flex items-start justify-between gap-4">
+                <h3 className="text-lg font-semibold tracking-tight text-ink group-hover:underline group-hover:underline-offset-4">
+                    {service.title}
+                </h3>
                 <ArrowUpRight
-                    className="h-5 w-5 text-faint transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                    className="mt-1 h-5 w-5 shrink-0 text-faint transition-colors group-hover:text-ink"
                     aria-hidden
                 />
             </div>
-            <h3 className="mt-8 text-lg font-semibold tracking-tight text-ink">{service.title}</h3>
-            <p className="mt-2 flex-1 text-[15px] leading-relaxed text-mute">{service.description}</p>
-            <span className="mt-6 text-sm font-medium text-charcoal-700 underline-offset-4 group-hover:underline">
-                Learn more
-            </span>
+            <p className="mt-3 text-[15px] leading-relaxed text-mute">{service.description}</p>
         </Link>
     );
 }
@@ -105,8 +95,7 @@ export function ServiceCard({ service }: { service: CatalogService }) {
 export function ServiceCardSkeleton() {
     return (
         <div className="h-full animate-pulse rounded-2xl border border-line bg-white p-7">
-            <div className="h-11 w-11 rounded-xl bg-canvas" />
-            <div className="mt-8 h-5 w-2/3 rounded bg-canvas" />
+            <div className="h-5 w-2/3 rounded bg-canvas" />
             <div className="mt-3 h-4 w-full rounded bg-canvas" />
             <div className="mt-2 h-4 w-4/5 rounded bg-canvas" />
         </div>

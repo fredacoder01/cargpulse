@@ -41,8 +41,7 @@ const Modes: React.FC = () => (
     <Section tone="white" id="modes">
         <Container>
             <SectionHeading
-                eyebrow="Every mode, one partner"
-                title="The right route for every shipment."
+                title="Four ways to move your cargo."
                 description="We compare modes on cost, transit time and risk, then combine them when that serves your cargo better."
             />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

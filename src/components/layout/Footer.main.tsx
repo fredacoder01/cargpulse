@@ -2,9 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Facebook, Linkedin, Mail, MapPin, Phone, Twitter } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "../common/Logo";
-import { Container, GridBackdrop, buttonClass } from "../site/ui";
+import { Container, buttonClass } from "../site/ui";
 import { SERVICE_CATALOG } from "@/lib/services-catalog";
 import {
     SITE_ADDRESS_LINE_1,
@@ -30,8 +30,6 @@ const columns = [
             { name: "About us", href: "/#about" },
             { name: "How it works", href: "/#process" },
             { name: "Projects", href: "/projects" },
-            { name: "Our team", href: "/#team" },
-            { name: "Customer stories", href: "/#testimonials" },
         ],
     },
     {
@@ -46,24 +44,17 @@ const columns = [
     },
 ];
 
-const socials = [
-    { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
-    { label: "Twitter", href: "https://twitter.com", icon: Twitter },
-    { label: "Facebook", href: "https://facebook.com", icon: Facebook },
-];
-
 const Footer: React.FC = () => {
     const year = new Date().getFullYear();
 
     return (
         <footer className="bg-charcoal-950 text-white">
             {/* Closing call to action */}
-            <div className="relative overflow-hidden border-b border-white/10">
-                <GridBackdrop onDark />
-                <Container className="relative flex flex-col gap-10 py-20 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+            <div className="border-b border-white/10">
+                <Container className="flex flex-col gap-10 py-20 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-2xl">
                         <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-                            Ready to move your next shipment?
+                            Send us the details, get a routed quote.
                         </h2>
                         <p className="mt-5 text-lg leading-relaxed text-white/60">
                             Tell us the origin, destination and cargo. We&apos;ll come back within one business day with
@@ -155,21 +146,6 @@ const Footer: React.FC = () => {
                         <Link href="/cookies" className="hover:text-white">
                             Cookies
                         </Link>
-                        <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
-                        <div className="flex items-center gap-1">
-                            {socials.map(({ label, href, icon: Icon }) => (
-                                <a
-                                    key={label}
-                                    href={href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={label}
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
-                                >
-                                    <Icon className="h-4 w-4" />
-                                </a>
-                            ))}
-                        </div>
                     </div>
                 </Container>
             </div>

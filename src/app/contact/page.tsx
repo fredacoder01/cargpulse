@@ -98,7 +98,6 @@ export default function ContactPage() {
         <Layout1>
             <PageHero
                 crumbs={[{ label: "Contact" }]}
-                eyebrow="Get in touch"
                 title="Let's move your cargo."
                 description="Request a freight quote, escalate an active shipment, or reach our commercial and operations teams. Include origin, destination and Incoterms for the fastest reply."
             />

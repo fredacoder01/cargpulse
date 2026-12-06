@@ -1,43 +1,40 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, BarChart3, Check, Lightbulb, Rocket, Timer, Users } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Layout1 from "@/components/layout/Layout1";
-import { ButtonLink, Container, IconTile, PageHero, Reveal, Section, SectionHeading } from "@/components/site/ui";
+import { ButtonLink, Container, PageHero, Reveal, Section, SectionHeading } from "@/components/site/ui";
 import { SITE_IMAGES } from "@/lib/services-catalog";
 
 const benefits = [
-    "Custom logistics strategy tailored to your business",
-    "Cost optimization analysis",
-    "Supply chain efficiency review",
-    "Technology integration recommendations",
-    "Risk assessment and mitigation strategies",
-    "Compliance and regulatory guidance",
-];
+    "A review of your current lanes, carriers and costs",
+    "Routing options compared on cost, transit time and risk",
+    "Checks on documentation and customs compliance",
+    "Advice on consolidation and warehousing",
+    "A plan for peak season and port disruptions",
+    "Tracking and reporting your team can actually use",
+]
 
 const features = [
     {
-        icon: BarChart3,
-        title: "Performance optimization",
-        description: "Improve efficiency and reduce costs with data-driven insights.",
+        title: "Lane and cost review",
+        description: "We compare what you pay per lane against current market rates and alternative routings.",
     },
     {
-        icon: Users,
-        title: "Expert team",
-        description: "Experienced logistics consultants with proven track records.",
+        title: "Freight specialists, not generalists",
+        description: "You talk to people who book ocean, air and road freight every day.",
     },
     {
-        icon: Timer,
-        title: "Quick turnaround",
-        description: "Fast analysis and actionable recommendations.",
+        title: "Written recommendations",
+        description: "You get a short written plan with the changes we'd make and what each one is expected to save.",
     },
 ];
 
 const process = [
-    { icon: Users, title: "Initial consultation", description: "We discuss your logistics challenges and requirements." },
-    { icon: BarChart3, title: "Analysis & assessment", description: "Our experts analyze your current operations." },
-    { icon: Lightbulb, title: "Custom solution design", description: "We create a tailored logistics strategy." },
-    { icon: Rocket, title: "Implementation support", description: "We help you implement and optimize the solution." },
+    { title: "Initial call", description: "We talk through your lanes, volumes and the problems you want solved." },
+    { title: "Review", description: "We look at recent shipments, invoices and transit times." },
+    { title: "Recommendations", description: "We send a plan covering routing, carriers, documentation and timing." },
+    { title: "Rollout", description: "If you go ahead, we help move the first shipments onto the new setup." },
 ];
 
 export default function ConsultationPage() {
@@ -45,7 +42,6 @@ export default function ConsultationPage() {
         <Layout1>
             <PageHero
                 crumbs={[{ label: "Services", href: "/services" }, { label: "Consultation" }]}
-                eyebrow="Expert consultation"
                 title="Logistics consultation that pays for itself."
                 description="Expert guidance to optimize your supply chain and logistics operations, from lane strategy to compliance."
                 actions={
@@ -67,7 +63,6 @@ export default function ConsultationPage() {
                         <div>
                             <SectionHeading
                                 className="!mb-0"
-                                eyebrow="Why consult with us"
                                 title="A clear plan for a complex supply chain."
                             />
                             <Reveal delay={0.05}>
@@ -96,42 +91,31 @@ export default function ConsultationPage() {
                         </Reveal>
                     </div>
 
-                    <div className="mt-20 grid gap-5 md:grid-cols-3">
-                        {features.map((f, i) => (
-                            <Reveal key={f.title} delay={i * 0.06} className="h-full">
-                                <div className="h-full rounded-2xl border border-line p-7">
-                                    <IconTile icon={f.icon} />
-                                    <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{f.title}</h3>
-                                    <p className="mt-2 text-[15px] leading-relaxed text-mute">{f.description}</p>
-                                </div>
-                            </Reveal>
+                    <dl className="mt-20 grid gap-10 md:grid-cols-3">
+                        {features.map((f) => (
+                            <div key={f.title} className="border-t border-line pt-6">
+                                <dt className="text-lg font-semibold tracking-tight text-ink">{f.title}</dt>
+                                <dd className="mt-2 text-[15px] leading-relaxed text-mute">{f.description}</dd>
+                            </div>
                         ))}
-                    </div>
+                    </dl>
                 </Container>
             </Section>
 
             <Section tone="canvas">
                 <Container>
                     <SectionHeading
-                        eyebrow="Our process"
                         title="Four steps from first call to results."
-                        description="A structured approach to optimizing your logistics."
-                        align="center"
                     />
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
                         {process.map((p, i) => (
-                            <Reveal key={p.title} delay={i * 0.06} className="h-full">
-                                <div className="h-full rounded-2xl border border-line bg-white p-7">
-                                    <div className="flex items-center justify-between">
-                                        <IconTile icon={p.icon} />
-                                        <span className="font-mono text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
-                                    </div>
-                                    <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{p.title}</h3>
-                                    <p className="mt-2 text-[15px] leading-relaxed text-mute">{p.description}</p>
-                                </div>
-                            </Reveal>
+                            <li key={p.title} className="border-t-2 border-ink pt-6">
+                                <span className="text-sm font-semibold text-ember-600">{i + 1}</span>
+                                <h3 className="mt-3 text-lg font-semibold tracking-tight text-ink">{p.title}</h3>
+                                <p className="mt-2 text-[15px] leading-relaxed text-mute">{p.description}</p>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 </Container>
             </Section>
         </Layout1>

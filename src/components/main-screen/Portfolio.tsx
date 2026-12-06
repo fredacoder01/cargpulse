@@ -31,7 +31,6 @@ const Portfolio: React.FC = () => {
         <Section tone="white" id="portfolio">
             <Container>
                 <SectionHeading
-                    eyebrow="Projects"
                     title="Recent work, end to end."
                     description="Case highlights from port relocations, retail rollouts and heavy-lift programs."
                     action={

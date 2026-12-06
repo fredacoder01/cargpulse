@@ -23,20 +23,10 @@ const sectors = [
     },
 ];
 
-const partners = [
-    "Harborline Retail",
-    "Veltex Industrial",
-    "Nordic Components",
-    "Pacific Agri Foods",
-    "Sterling MedTech",
-    "Crescent Energy",
-];
-
 const Partners: React.FC = () => (
     <Section tone="white" id="partners">
         <Container>
             <SectionHeading
-                eyebrow="Industries"
                 title="Sectors we move cargo for."
                 description="Retail, industrial, food, healthcare and energy shippers across the major trade corridors."
             />
@@ -59,20 +49,6 @@ const Partners: React.FC = () => (
                         </figure>
                     </Reveal>
                 ))}
-            </div>
-
-            <div className="mt-16 border-t border-line pt-10">
-                <p className="text-center text-sm text-mute">Representative relationships</p>
-                <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6" aria-label="Representative clients">
-                    {partners.map((p) => (
-                        <li key={p} className="text-center text-[15px] font-semibold tracking-tight text-faint">
-                            {p}
-                        </li>
-                    ))}
-                </ul>
-                <p className="mt-6 text-center text-xs text-faint">
-                    Names shown are illustrative examples for marketing purposes.
-                </p>
             </div>
         </Container>
     </Section>

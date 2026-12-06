@@ -1,5 +1,4 @@
 import Logo from "@/components/common/Logo";
-import { GridBackdrop } from "@/components/site/ui";
 import React from "react";
 import { Globe, Headphones, PackageSearch, ShieldCheck } from "lucide-react";
 
@@ -18,8 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Brand panel */}
         <div className="relative hidden h-full w-full overflow-hidden bg-charcoal-950 lg:flex lg:w-1/2 lg:items-center">
-          <GridBackdrop onDark />
-          <div className="relative mx-auto w-full max-w-lg px-12">
+          <div className="mx-auto w-full max-w-lg px-12">
             <Logo tone="onDark" asLink={false} className="h-16" />
             <h2 className="mt-12 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-white">
               Every shipment, one clear view.

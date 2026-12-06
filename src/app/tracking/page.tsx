@@ -33,9 +33,9 @@ import { Select } from "@/components/ui/select/Select";
 import { TextInput } from "@/components/ui/input/TextInput";
 import { uploadToCloudinary } from "@/utils/upload-to-cloudinary";
 import { Card } from "@/components/ui/card/Card";
-import { Container, Eyebrow, GridBackdrop, buttonClass } from "@/components/site/ui";
+import { Container, buttonClass } from "@/components/site/ui";
+import { SITE_EMAIL, SITE_PHONE_DISPLAY, SITE_PHONE_HREF } from "@/lib/site-content";
 import {
-    type LucideIcon,
     ArrowRight,
     Ban,
     Bell,
@@ -786,12 +786,10 @@ export default function TrackingPage() {
         <Layout1>
             <div className="w-full max-w-full bg-canvas">
                 {/* Search hero */}
-                <section className="relative overflow-hidden border-b border-line bg-canvas">
-                    <GridBackdrop />
-                    <Container className="relative py-14 sm:py-20">
+                <section className="border-b border-line bg-canvas">
+                    <Container className="py-14 sm:py-20">
                         <div className="mx-auto max-w-2xl text-center">
-                            <Eyebrow>Real-time shipment visibility</Eyebrow>
-                            <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
+                            <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
                                 Track your shipment.
                             </h1>
                             <p className="mt-4 text-lg text-mute">
@@ -1457,20 +1455,24 @@ export default function TrackingPage() {
 
                         {/* Empty state */}
                         {!parcelData && !isLoading && !error && (
-                            <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
-                                {[
-                                    { icon: Truck, title: "Live status", body: "See exactly where your shipment is in its journey." },
-                                    { icon: MapPin, title: "Route map", body: "Follow every scan point from origin to destination." },
-                                    { icon: Bell, title: "Delivery updates", body: "Get the latest estimate and milestone history." },
-                                ].map(({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) => (
-                                    <div key={title} className={`${CARD} p-6`}>
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-charcoal-700/5 text-charcoal-700">
-                                            <Icon className="h-5 w-5" strokeWidth={2} aria-hidden />
-                                        </div>
-                                        <h3 className="mt-4 text-sm font-semibold text-neutral-900">{title}</h3>
-                                        <p className="mt-1 text-sm text-neutral-600">{body}</p>
-                                    </div>
-                                ))}
+                            <div className="mx-auto max-w-2xl border-t border-line pt-8 text-[15px] leading-relaxed text-mute">
+                                <h2 className="text-base font-semibold text-ink">Where to find your tracking number</h2>
+                                <p className="mt-2">
+                                    It&apos;s in the email we sent when your shipment was booked, with the subject
+                                    &ldquo;Your Parcel Has Been Created&rdquo;. It looks like{" "}
+                                    <span className="font-mono text-sm text-ink">TRK-1760188433908-D7HUJU</span>.
+                                </p>
+                                <p className="mt-3">
+                                    Can&apos;t find it? Call{" "}
+                                    <a href={SITE_PHONE_HREF} className="font-medium text-ink underline underline-offset-4">
+                                        {SITE_PHONE_DISPLAY}
+                                    </a>{" "}
+                                    or email{" "}
+                                    <a href={`mailto:${SITE_EMAIL}`} className="font-medium text-ink underline underline-offset-4">
+                                        {SITE_EMAIL}
+                                    </a>{" "}
+                                    with the sender&apos;s name and pickup date.
+                                </p>
                             </div>
                         )}
                     </div>

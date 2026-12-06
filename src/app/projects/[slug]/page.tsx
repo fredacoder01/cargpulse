@@ -79,7 +79,6 @@ export default function ProjectDetailPage() {
         <Layout1>
             <PageHero
                 crumbs={[{ label: "Projects", href: "/projects" }, { label: project.title }]}
-                eyebrow="Case study"
                 title={project.title}
                 description={project.description}
             >

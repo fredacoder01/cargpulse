@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import SlideFadeContainer from "../features/SlideFadeContainer";
 
 /* ----------------------------------------------------------------------------
  * Public-site primitives. Every marketing page is built from these so spacing,
@@ -45,14 +44,7 @@ export function Section({
 
 export function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
     return (
-        <p
-            className={`inline-flex items-center gap-2 text-[13px] font-medium tracking-wide ${
-                onDark ? "text-ember-300" : "text-charcoal-600"
-            }`}
-        >
-            <span className={`h-1.5 w-1.5 rounded-full ${onDark ? "bg-ember-400" : "bg-ember-500"}`} aria-hidden />
-            {children}
-        </p>
+        <p className={`text-sm font-medium ${onDark ? "text-white/60" : "text-mute"}`}>{children}</p>
     );
 }
 
@@ -83,7 +75,7 @@ export function SectionHeading({
             <Reveal className={centered ? "max-w-2xl" : "max-w-2xl"}>
                 {eyebrow && <Eyebrow onDark={onDark}>{eyebrow}</Eyebrow>}
                 <h2
-                    className={`mt-4 text-3xl font-semibold leading-[1.1] tracking-[-0.025em] sm:text-4xl lg:text-[2.75rem] ${
+                    className={`${eyebrow ? "mt-3" : ""} text-3xl font-semibold leading-[1.1] tracking-[-0.025em] sm:text-4xl lg:text-[2.75rem] ${
                         onDark ? "text-white" : "text-ink"
                     }`}
                 >
@@ -144,22 +136,22 @@ export function ButtonLink({
     );
 }
 
-/* --------------------------------- Motion --------------------------------- */
-/** Subtle fade-up on scroll. Small distance keeps it calm and "flat". */
+/* --------------------------------- Layout --------------------------------- */
+/**
+ * Plain block wrapper. It used to fade content up on scroll; that was dropped so
+ * content is visible immediately (no JS/IntersectionObserver dependency, no
+ * motion for reduced-motion users). `delay` is accepted and ignored so existing
+ * call sites keep compiling.
+ */
 export function Reveal({
     children,
-    delay = 0,
     className,
 }: {
     children: React.ReactNode;
     delay?: number;
     className?: string;
 }) {
-    return (
-        <SlideFadeContainer direction="bottom" distance={16} duration={0.6} delay={delay} className={className}>
-            {children}
-        </SlideFadeContainer>
-    );
+    return <div className={className}>{children}</div>;
 }
 
 /* -------------------------------- Page hero ------------------------------- */
@@ -179,9 +171,8 @@ export function PageHero({
     children?: React.ReactNode;
 }) {
     return (
-        <section className="relative overflow-hidden border-b border-line bg-canvas">
-            <GridBackdrop />
-            <Container className="relative py-16 sm:py-20 lg:py-24">
+        <section className="border-b border-line bg-canvas">
+            <Container className="py-16 sm:py-20 lg:py-24">
                 {crumbs.length > 0 && (
                     <nav aria-label="Breadcrumb" className="mb-8">
                         <ol className="flex flex-wrap items-center gap-1.5 text-sm text-mute">
@@ -209,7 +200,7 @@ export function PageHero({
                 )}
                 <div className="max-w-3xl">
                     {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-                    <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl">
+                    <h1 className={`${eyebrow ? "mt-3" : ""} text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl`}>
                         {title}
                     </h1>
                     {description && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mute">{description}</p>}
@@ -221,42 +212,5 @@ export function PageHero({
     );
 }
 
-/** Faint engineering grid that fades out — texture without decoration. */
-export function GridBackdrop({ onDark = false }: { onDark?: boolean }) {
-    const line = onDark ? "rgba(255,255,255,0.06)" : "rgba(26, 23, 21,0.06)";
-    return (
-        <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-                backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
-                backgroundSize: "56px 56px",
-                maskImage: "radial-gradient(ellipse 80% 70% at 70% 0%, #000 30%, transparent 75%)",
-                WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 70% 0%, #000 30%, transparent 75%)",
-            }}
-        />
-    );
-}
-
 /* ---------------------------------- Cards --------------------------------- */
 export const cardClass = "rounded-2xl border border-line bg-white";
-
-export function IconTile({
-    icon: Icon,
-    tone = "light",
-}: {
-    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-    tone?: "light" | "dark" | "accent";
-}) {
-    const cls =
-        tone === "dark"
-            ? "bg-white/10 text-ember-300"
-            : tone === "accent"
-                ? "bg-ember-50 text-ember-700"
-                : "bg-charcoal-50 text-charcoal-700";
-    return (
-        <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${cls}`}>
-            <Icon className="h-5 w-5" strokeWidth={1.75} />
-        </span>
-    );
-}

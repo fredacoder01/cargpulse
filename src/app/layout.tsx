@@ -1,4 +1,4 @@
-import { DM_Sans, Geist, Geist_Mono, Inter } from "next/font/google";
+import { Archivo, DM_Sans, Geist, Geist_Mono, Inter } from "next/font/google";
 import './globals.css';
 import { createTheme, MantineProvider } from "@mantine/core";
 import '@mantine/core/styles.css';
@@ -30,6 +30,14 @@ const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+/** Display face for public-site h1/h2 (see `.site-shell` rules in globals.css). */
+const archivo = Archivo({
+  variable: "--font-display",
+  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -105,7 +113,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className={`${dmSans.variable} ${inter.variable} ${geist.variable} ${geistMono.variable}`}>
+        <html lang="en" className={`${dmSans.variable} ${inter.variable} ${geist.variable} ${archivo.variable} ${geistMono.variable}`}>
             <head>
                 <link rel="icon" type="image/png" sizes="32x32" href="/images/logo2.png" />
 

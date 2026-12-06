@@ -13,7 +13,6 @@ export default function ServicesPage() {
         <Layout1>
             <PageHero
                 crumbs={[{ label: "Services" }]}
-                eyebrow="International freight & forwarding"
                 title="Services built around your cargo."
                 description="Ocean, air, road, rail, customs and warehousing, structured for cross-border supply chains and managed by one accountable team."
                 actions={
